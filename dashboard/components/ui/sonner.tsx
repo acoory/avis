@@ -13,8 +13,8 @@ export function Toaster({ toastOptions, theme = "light", ...props }: ToasterProp
         ...toastOptions,
         classNames: {
           ...toastOptions?.classNames,
-          error: "!border-0 !bg-[#dc2626] !text-white [&_[data-description]]:!text-white",
-          success: "!border-0 !bg-[#16a34a] !text-white",
+          error: "border-0! bg-avis-red! text-white! [&_[data-description]]:text-white!",
+          success: "border-0! bg-green-700! text-white!",
         },
       }}
       style={

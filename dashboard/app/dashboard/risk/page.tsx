@@ -120,7 +120,7 @@ function RiskVehicleTable({
           cell: (vehicle) => (
             <div className="min-w-0">
               <Link
-                className="font-semibold text-teal-700 underline-offset-4 hover:underline"
+                className="font-semibold text-avis-blue underline-offset-4 hover:underline"
                 href={`/dashboard/risk/${vehicle.id}`}
               >
                 {vehicle.riskNumber}
@@ -203,7 +203,7 @@ function RiskVehicleTable({
           cell: (vehicle) => (
             <Button
               asChild
-              className="h-9 w-9 border-teal-200 px-0 text-teal-700 hover:bg-teal-50 hover:text-teal-800"
+              className="h-9 w-9 border-avis-blue/20 px-0 text-avis-blue hover:bg-avis-blue-surface hover:text-avis-blue"
               size="sm"
               title="Détail"
               variant="outline"
@@ -236,7 +236,7 @@ function RiskVehicleMobileCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link
-            className="block truncate text-base font-bold text-teal-700 underline-offset-4 hover:underline"
+            className="block truncate text-base font-bold text-avis-blue underline-offset-4 hover:underline"
             href={`/dashboard/risk/${vehicle.id}`}
           >
             {vehiclePlate(vehicle)}
@@ -266,7 +266,7 @@ function RiskVehicleMobileCard({
       <div className="mt-3 border-t border-gray-100 pt-3">
         <Button
           asChild
-          className="h-9 w-full border-teal-200 text-teal-700 hover:bg-teal-50"
+          className="h-9 w-full border-avis-blue/20 text-avis-blue hover:bg-avis-blue-surface"
           size="sm"
           variant="outline"
         >
@@ -332,7 +332,7 @@ function MiniStat({
   return (
     <Card>
       <CardContent className="flex items-center gap-3 p-3 sm:p-4">
-        <span className="hidden h-9 w-9 items-center justify-center rounded-lg bg-teal-50 text-teal-700 sm:flex">
+        <span className="hidden h-9 w-9 items-center justify-center rounded-lg bg-avis-blue-surface text-avis-blue sm:flex">
           <Icon className="h-4 w-4" />
         </span>
         <span>

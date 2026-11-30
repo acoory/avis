@@ -589,14 +589,14 @@ export default function EstimationPage() {
             <form className="space-y-4" onSubmit={(event) => void identify(event)}>
               <div className="grid grid-cols-2 rounded-md border border-gray-200 bg-gray-50 p-1">
                 <button
-                  className={cn("h-9 rounded-sm text-sm font-medium text-gray-600 transition-colors", mode === "registration" && "bg-white text-teal-800 shadow-sm")}
+                  className={cn("h-9 rounded-sm text-sm font-medium text-gray-600 transition-colors", mode === "registration" && "bg-white text-avis-blue shadow-sm")}
                   type="button"
                   onClick={() => setMode("registration")}
                 >
                   Immatriculation
                 </button>
                 <button
-                  className={cn("h-9 rounded-sm text-sm font-medium text-gray-600 transition-colors", mode === "vin" && "bg-white text-teal-800 shadow-sm")}
+                  className={cn("h-9 rounded-sm text-sm font-medium text-gray-600 transition-colors", mode === "vin" && "bg-white text-avis-blue shadow-sm")}
                   type="button"
                   onClick={() => setMode("vin")}
                 >
@@ -625,7 +625,7 @@ export default function EstimationPage() {
 
             <div className="flex min-w-0 flex-col justify-center gap-3 rounded-md border border-gray-100 bg-gray-50 p-4">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-800">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
                   <CarFront className="h-5 w-5" />
                 </div>
                 <div className="min-w-0">
@@ -727,7 +727,7 @@ export default function EstimationPage() {
                   </div>
                   {hoveredGroup ? (
                     <div
-                      className="pointer-events-none absolute z-10 max-w-[240px] rounded-md border border-teal-200 bg-white/95 px-3 py-2 text-xs font-medium text-teal-950 shadow-sm"
+                      className="pointer-events-none absolute z-10 max-w-[240px] rounded-md border border-avis-blue/20 bg-white/95 px-3 py-2 text-xs font-medium text-avis-blue-dark shadow-sm"
                       style={{
                         left: hoveredGroup.x + 14,
                         top: Math.max(hoveredGroup.y - 38, 8),
@@ -737,7 +737,7 @@ export default function EstimationPage() {
                     </div>
                   ) : null}
                   {isSelectingGroup ? (
-                    <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-sm font-medium text-teal-900">
+                    <div className="absolute inset-0 flex items-center justify-center bg-white/70 text-sm font-medium text-avis-blue-dark">
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                       Chargement de la vue eclatee
                     </div>
@@ -818,7 +818,7 @@ export default function EstimationPage() {
                         .gtmotive-exploded-view :global(.graphic-hover svg ellipse),
                         .gtmotive-exploded-view :global(.graphic-hover svg g),
                         .gtmotive-exploded-view :global(.graphic-hover svg path) {
-                          stroke: #0f766e;
+                          stroke: var(--color-avis-blue);
                           stroke-width: 1.4px !important;
                         }
 
@@ -854,7 +854,7 @@ export default function EstimationPage() {
                       </div>
                       {hoveredGraphicItem ? (
                         <div
-                          className="pointer-events-none absolute z-[999999] max-w-[260px] rounded-md border border-teal-200 bg-white px-3 py-2 text-xs font-medium text-teal-950 shadow-lg"
+                          className="pointer-events-none absolute z-[999999] max-w-[260px] rounded-md border border-avis-blue/20 bg-white px-3 py-2 text-xs font-medium text-avis-blue-dark shadow-lg"
                           style={{
                             left: hoveredGraphicItem.x,
                             top: hoveredGraphicItem.y,
@@ -865,27 +865,27 @@ export default function EstimationPage() {
                       ) : null}
                       {graphicPartSelector ? (
                         <div
-                          className="absolute z-[1000000] w-[220px] overflow-hidden rounded-md border border-teal-200 bg-white text-sm shadow-xl"
+                          className="absolute z-[1000000] w-[220px] overflow-hidden rounded-md border border-avis-blue/20 bg-white text-sm shadow-xl"
                           data-gtmotive-part-selector="true"
                           style={{
                             left: graphicPartSelector.x,
                             top: graphicPartSelector.y,
                           }}
                         >
-                          <div className="border-b border-gray-100 bg-teal-50 px-3 py-2">
-                            <p className="truncate text-xs font-semibold text-teal-950">{graphicPartSelector.label}</p>
+                          <div className="border-b border-gray-100 bg-avis-blue-surface px-3 py-2">
+                            <p className="truncate text-xs font-semibold text-avis-blue-dark">{graphicPartSelector.label}</p>
                           </div>
                           <div className="max-h-[180px] overflow-auto py-1">
                             {graphicPartSelector.options.map((choice) => (
                               <button
-                                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-gray-800 transition-colors hover:bg-teal-50 hover:text-teal-900 disabled:cursor-not-allowed disabled:text-gray-400"
+                                className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left text-gray-800 transition-colors hover:bg-avis-blue-surface hover:text-avis-blue-dark disabled:cursor-not-allowed disabled:text-gray-400"
                                 disabled={!choice.part}
                                 key={choice.id}
                                 type="button"
                                 onClick={() => selectGraphicPartChoice(choice)}
                               >
                                 <span className="min-w-0 truncate">{choice.label}</span>
-                                {choice.part ? <Check className="h-4 w-4 shrink-0 text-teal-700" /> : null}
+                                {choice.part ? <Check className="h-4 w-4 shrink-0 text-avis-blue" /> : null}
                               </button>
                             ))}
                           </div>
@@ -1001,16 +1001,16 @@ export default function EstimationPage() {
               </div>
 
               {result ? (
-                <div className="space-y-3 rounded-md border border-teal-200 bg-teal-50 p-4">
-                  <p className="text-sm font-medium text-teal-950">
+                <div className="space-y-3 rounded-md border border-avis-blue/20 bg-avis-blue-surface p-4">
+                  <p className="text-sm font-medium text-avis-blue-dark">
                     {vehicleLabel} - {result.part.label}
                   </p>
-                  <p className="mt-1 text-sm text-teal-800">
+                  <p className="mt-1 text-sm text-avis-blue">
                     {result.replacedOperation
                       ? `Operation ${result.replacedOperation.operation.toLowerCase()} remplacee par ${result.operation.toLowerCase()} dans l'estimation GT Motive.`
                       : `Operation ${result.operation.toLowerCase()} ajoutee a l'estimation GT Motive.`}
                   </p>
-                  {result.precalculation ? <p className="rounded-md bg-white/70 px-3 py-2 font-mono text-xs text-teal-900">{result.precalculation}</p> : null}
+                  {result.precalculation ? <p className="rounded-md bg-white/70 px-3 py-2 font-mono text-xs text-avis-blue-dark">{result.precalculation}</p> : null}
                 </div>
               ) : null}
             </div>
@@ -1028,7 +1028,7 @@ function Metric({ info, label, value, strong = false }: { info?: string; label: 
         <p className="text-xs uppercase text-gray-500">{label}</p>
         {info ? <MetricInfo content={info} /> : null}
       </div>
-      <p className={cn("mt-1 break-words text-lg font-semibold text-gray-950", strong && "text-teal-800")}>{value}</p>
+      <p className={cn("mt-1 break-words text-lg font-semibold text-gray-950", strong && "text-avis-blue")}>{value}</p>
     </div>
   );
 }
@@ -1038,7 +1038,7 @@ function MetricInfo({ content }: { content: string }) {
     <span className="group relative inline-flex">
       <button
         aria-label={content}
-        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+        className="inline-flex h-5 w-5 items-center justify-center rounded-full text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-avis-blue focus-visible:ring-offset-2"
         title={content}
         type="button"
       >

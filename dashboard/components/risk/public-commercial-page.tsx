@@ -33,7 +33,7 @@ export function PublicCommercialPage({ token }: { token: string }) {
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-8 sm:py-12">
       <div className="mx-auto max-w-5xl">
-        <p className="mb-6 text-sm font-semibold tracking-wide text-teal-800">
+        <p className="mb-6 text-sm font-semibold tracking-wide text-avis-blue">
           READYLINE · PHOTOS COMMERCIALES
         </p>
         {error ? (

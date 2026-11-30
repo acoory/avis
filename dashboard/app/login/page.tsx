@@ -3,7 +3,7 @@ import { ReadylineBrand } from "@/components/branding/readyline-brand";
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gray-50 px-4">
+    <main className="flex min-h-screen items-center justify-center bg-avis-blue-surface px-4">
       <div className="w-full max-w-md">
         <div className="mb-8">
           <ReadylineBrand priority size="large" />

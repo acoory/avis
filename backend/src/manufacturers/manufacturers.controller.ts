@@ -26,6 +26,11 @@ export class ManufacturersController {
     return this.manufacturersService.findAll();
   }
 
+  @Get('options')
+  findOptions() {
+    return this.manufacturersService.findOptions();
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.manufacturersService.findOne(id);

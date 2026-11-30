@@ -137,7 +137,7 @@ export function ManagerDecisionRequestDialog({
       >
         {isSending ? (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-white/80 text-sm font-semibold text-slate-700 backdrop-blur-sm">
-            <Loader2 className="h-6 w-6 animate-spin text-teal-700" />
+            <Loader2 className="h-6 w-6 animate-spin text-avis-blue" />
             Envoi de la demande...
           </div>
         ) : null}
@@ -197,7 +197,7 @@ export function ManagerDecisionRequestDialog({
               Commentaire
             </span>
             <textarea
-              className="min-h-28 resize-y rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:border-teal-500"
+              className="min-h-28 resize-y rounded-md border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus:border-avis-blue"
               maxLength={1000}
               placeholder="Ajoute le contexte utile pour ton manager..."
               value={requestComment}
@@ -215,13 +215,13 @@ export function ManagerDecisionRequestDialog({
           ) : null}
 
           {decisionUrl ? (
-            <div className="rounded-lg border border-teal-100 bg-teal-50 p-3">
+            <div className="rounded-lg border border-avis-blue/12 bg-avis-blue-surface p-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-teal-950">
+                  <p className="text-sm font-semibold text-avis-blue-dark">
                     Lien deja genere
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-teal-700">
+                  <p className="mt-0.5 truncate text-xs text-avis-blue">
                     {decisionUrl}
                   </p>
                 </div>

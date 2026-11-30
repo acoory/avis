@@ -8,7 +8,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
-  ImagePlus,
   LoaderCircle,
   Pencil,
   Plus,
@@ -18,10 +17,10 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
+import { isAxiosError } from "axios";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
-import { DecisionBadge } from "@/components/business/decision-badge";
 import { LicensePlateScanner } from "@/components/business/license-plate-scanner";
 import { VehicleExteriorSelector } from "@/components/business/vehicle-exterior-selector";
 import { Button } from "@/components/ui/button";
@@ -33,7 +32,7 @@ import {
   cloudinaryThumbnailUrl,
   optimizeDamagePhoto,
 } from "@/lib/damage-photo";
-import { formatDate, formatLicensePlate, formatMoney, normalizeLicensePlate } from "@/lib/format";
+import { formatDate, formatLicensePlate, normalizeLicensePlate } from "@/lib/format";
 import { licensePlateCountries, sanitizeLicensePlateInput } from "@/lib/license-plate";
 import { businessService } from "@/services/business.service";
 import {
@@ -41,9 +40,8 @@ import {
   DamagePhoto,
   Manufacturer,
   RepairDecisionInputItem,
-  RepairDecisionPreview,
   RepairType,
-  VehicleCheck,
+  VehicleCheckEditData,
   VehiclePart,
 } from "@/types/business";
 
@@ -57,8 +55,10 @@ type DraftRepairLine = {
   photos: DamagePhoto[];
 };
 
+type RepairLineErrors = Partial<Record<"repairType" | "vehiclePart" | "quantity" | "photos", string>>;
+
 type VehicleCheckFormProps = {
-  initialVehicleCheck?: VehicleCheck;
+  initialVehicleCheck?: VehicleCheckEditData;
 };
 
 type DuplicateVehicleCheck = {
@@ -78,13 +78,13 @@ type QueuedDamagePhoto = {
 const formSteps = [
   { title: "Vehicule", description: "Scanner ou saisir la plaque d'immatriculation." },
   { title: "Informations", description: "Agence, date et identification du vehicule." },
-  { title: "Reparations", description: "Dommages constates, quantites et commentaires." },
-  { title: "Synthese", description: "Decision, observations et enregistrement." },
+  { title: "Dégâts", description: "Dégâts constatés, photos et commentaires." },
+  { title: "Récapitulatif", description: "Dégâts relevés, observations et enregistrement." },
 ];
 
 const repairTypeCodesWithoutVehiclePart = new Set(["SERVICING"]);
 const lastSelectedAgencyStorageKey = "vehicle-control:last-selected-agency-id";
-const maximumDamagePhotos = 3;
+const maximumDamagePhotosPerZone = 6;
 const maximumConcurrentPhotoUploads = 2;
 let activeDamagePhotoUploads = 0;
 const damagePhotoUploadWaiters: Array<() => void> = [];
@@ -148,7 +148,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   const formRef = useRef<HTMLFormElement | null>(null);
   const didMountRef = useRef(false);
   const [agencies, setAgencies] = useState<Agency[]>([]);
-  const [manufacturers, setManufacturers] = useState<Manufacturer[]>([]);
+  const [manufacturers, setManufacturers] = useState<Pick<Manufacturer, "id" | "name">[]>([]);
   const [repairTypes, setRepairTypes] = useState<RepairType[]>([]);
   const [vehicleParts, setVehicleParts] = useState<VehiclePart[]>([]);
   const [agencyId, setAgencyId] = useState("");
@@ -167,13 +167,14 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   const [city, setCity] = useState("");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<DraftRepairLine[]>([]);
-  const [preview, setPreview] = useState<RepairDecisionPreview | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isRecapOpen, setIsRecapOpen] = useState(false);
+  const [showRepairErrors, setShowRepairErrors] = useState(false);
+  const [showRepairSheetErrors, setShowRepairSheetErrors] = useState(false);
+  const [repairZoneToChoose, setRepairZoneToChoose] = useState<VehiclePart | null>(null);
   const [repairSheetLine, setRepairSheetLine] = useState<DraftRepairLine | null>(null);
   const [repairSheetEditingId, setRepairSheetEditingId] = useState<string | null>(null);
   const [repairSheetRemovedPhotos, setRepairSheetRemovedPhotos] = useState<DamagePhoto[]>([]);
-  const [repairSheetPreview, setRepairSheetPreview] = useState<RepairDecisionPreview | null>(null);
   const [isLicensePlateScannerOpen, setIsLicensePlateScannerOpen] = useState(false);
   const [duplicateVehicleCheck, setDuplicateVehicleCheck] = useState<DuplicateVehicleCheck | null>(null);
   const [hasDuplicateVehicleCheck, setHasDuplicateVehicleCheck] = useState(false);
@@ -203,11 +204,11 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   useEffect(() => {
     void Promise.all([
       businessService.agencies(),
-      businessService.manufacturers(),
+      businessService.manufacturerOptions(),
       businessService.repairTypes(),
       businessService.vehicleParts(),
     ]).then(([agenciesData, manufacturersData, repairTypesData, vehiclePartsData]) => {
-      const preferredAgencyId = initialVehicleCheck?.agency?.id ?? getLastSelectedAgencyId();
+      const preferredAgencyId = initialVehicleCheck?.agencyId ?? getLastSelectedAgencyId();
       const preferredAgency = agenciesData.find((agency) => agency.id === preferredAgencyId);
       const fallbackAgency = preferredAgency ?? agenciesData[0];
 
@@ -216,7 +217,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       setRepairTypes(repairTypesData);
       setVehicleParts(vehiclePartsData);
       setAgencyId(fallbackAgency?.id ?? "");
-      setManufacturerId(initialVehicleCheck?.manufacturer?.id ?? manufacturersData[0]?.id ?? "");
+      setManufacturerId(initialVehicleCheck?.manufacturerId ?? manufacturersData[0]?.id ?? "");
       setLicensePlate(
         initialVehicleCheck?.licensePlateRaw ??
           formatLicensePlate(
@@ -239,8 +240,8 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
         initialVehicleCheck?.items?.length
           ? initialVehicleCheck.items.map((item) => ({
               id: item.id,
-              repairTypeId: item.repairType.id,
-              vehiclePartId: item.vehiclePart?.id ?? "",
+              repairTypeId: item.repairTypeId,
+              vehiclePartId: item.vehiclePartId,
               quantity: item.quantity,
               comment: item.comment ?? "",
               partOrderRequired: item.partOrderRequired,
@@ -256,86 +257,51 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     return repairType ? repairTypeCodesWithoutVehiclePart.has(repairType.code) : false;
   }
 
-  function toDecisionItem(line: DraftRepairLine): RepairDecisionInputItem | null {
-    if (!line.repairTypeId || line.quantity <= 0) {
-      return null;
+  function getOtherZonePhotoCount(line: DraftRepairLine, includePending = false) {
+    if (!line.vehiclePartId || vehicleParts.find((part) => part.id === line.vehiclePartId)?.code === "UNKNOWN") {
+      return 0;
     }
 
-    if (!line.vehiclePartId && !isVehiclePartOptional(line.repairTypeId)) {
-      return null;
-    }
+    return lines.reduce((count, otherLine) => {
+      if (otherLine.id === line.id || otherLine.vehiclePartId !== line.vehiclePartId) return count;
 
-    return {
-      repairTypeId: line.repairTypeId,
-      vehiclePartId: line.vehiclePartId || undefined,
-      quantity: line.quantity,
-      comment: line.comment || undefined,
-      partOrderRequired: line.partOrderRequired,
-      photos: line.photos.map((photo) => ({
-        publicId: photo.publicId,
-        assetId: photo.assetId,
-        secureUrl: cloudinaryStorageUrl(photo.secureUrl),
-        width: photo.width,
-        height: photo.height,
-        bytes: photo.bytes,
-        format: photo.format,
-      })),
-    };
+      const pendingCount = includePending ? (photoUploadCounts[`line:${otherLine.id}`] ?? 0) : 0;
+      return count + otherLine.photos.length + pendingCount;
+    }, 0);
   }
 
-  const decisionItems = useMemo<RepairDecisionInputItem[]>(
-    () => lines.map(toDecisionItem).filter((item): item is RepairDecisionInputItem => Boolean(item)),
-    [lines, repairTypes],
-  );
-  const selectedPartCounts = useMemo(
+  function getRepairLineErrors(line: DraftRepairLine): RepairLineErrors {
+    const errors: RepairLineErrors = {};
+    if (!line.repairTypeId) errors.repairType = "Choisis un type de réparation.";
+    if (!line.vehiclePartId && !isVehiclePartOptional(line.repairTypeId)) {
+      errors.vehiclePart = "Choisis un élément.";
+    }
+    if (!Number.isInteger(line.quantity) || line.quantity < 1) {
+      errors.quantity = "La quantité doit être un entier supérieur ou égal à 1.";
+    }
+    if (line.photos.length > 0 && line.photos.length + getOtherZonePhotoCount(line) > maximumDamagePhotosPerZone) {
+      errors.photos = `Retire des photos pour respecter la limite de ${maximumDamagePhotosPerZone} par zone.`;
+    }
+    return errors;
+  }
+
+  function isRepairLineIncomplete(line: DraftRepairLine) {
+    return Object.keys(getRepairLineErrors(line)).length > 0;
+  }
+
+  const incompleteRepairCount = lines.filter(isRepairLineIncomplete).length;
+  const damageByPart = useMemo(
     () =>
-      lines.reduce<Record<string, number>>((counts, line) => {
+      lines.reduce<Record<string, { damageCount: number; photoCount: number }>>((summaries, line) => {
         if (line.vehiclePartId) {
-          counts[line.vehiclePartId] = (counts[line.vehiclePartId] ?? 0) + 1;
+          const summary = summaries[line.vehiclePartId] ??= { damageCount: 0, photoCount: 0 };
+          summary.damageCount += 1;
+          summary.photoCount += line.photos.length;
         }
-        return counts;
+        return summaries;
       }, {}),
     [lines],
   );
-  const repairSheetDecisionItem = useMemo(
-    () => (repairSheetLine ? toDecisionItem(repairSheetLine) : null),
-    [repairSheetLine, repairTypes],
-  );
-
-  useEffect(() => {
-    if (!manufacturerId || !decisionItems.length) {
-      setPreview(null);
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      void businessService
-        .previewDecision({ manufacturerId, items: decisionItems })
-        .then((data) => {
-          setPreview(data);
-        })
-        .catch(() => toast.error("Impossible de calculer la decision pour le moment."));
-    }, 250);
-
-    return () => window.clearTimeout(timeout);
-  }, [manufacturerId, decisionItems]);
-
-  useEffect(() => {
-    if (!manufacturerId || !repairSheetDecisionItem) {
-      setRepairSheetPreview(null);
-      return;
-    }
-
-    const timeout = window.setTimeout(() => {
-      void businessService
-        .previewDecision({ manufacturerId, items: [repairSheetDecisionItem] })
-        .then((data) => setRepairSheetPreview(data))
-        .catch(() => setRepairSheetPreview(null));
-    }, 250);
-
-    return () => window.clearTimeout(timeout);
-  }, [manufacturerId, repairSheetDecisionItem]);
-
   useEffect(() => {
     if (!didMountRef.current) {
       didMountRef.current = true;
@@ -361,22 +327,6 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     return matches;
   }, [agencies, agencySearch, selectedAgency]);
   const selectedManufacturer = manufacturers.find((manufacturer) => manufacturer.id === manufacturerId);
-  const emptyPreview = manufacturerId
-    ? {
-        manufacturerId,
-        manufacturerName: selectedManufacturer?.name ?? "",
-        constructorAllowanceAmount: selectedManufacturer?.rule?.constructorAllowanceAmount ?? "0.00",
-        totalInternalSavingAmount: "0.00",
-        totalInternalCost: "0.00",
-        allowanceDifferenceAmount: selectedManufacturer?.rule?.constructorAllowanceAmount ?? "0.00",
-        decisionSummary: "Aucun degat constate.",
-        alerts: [],
-        items: [],
-        missingMandatoryRepairTypes: [],
-        recommendedRepairTypes: [],
-      }
-    : null;
-  const activePreview = manufacturerId ? (decisionItems.length ? preview : emptyPreview) : null;
 
   function createBlankRepairLine(): DraftRepairLine {
     return {
@@ -398,17 +348,30 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       : currentVehiclePartId;
   }
 
-  function addLine() {
-    setLines((current) => [...current, createBlankRepairLine()]);
-  }
-
   function openRepairSheet(line?: DraftRepairLine) {
+    if (line && (photoUploadCounts[`line:${line.id}`] ?? 0) > 0) {
+      toast.error("Termine l’envoi des photos de ce dégât avant de l’ouvrir.");
+      return;
+    }
+
+    setRepairZoneToChoose(null);
     setRepairSheetLine(line ? { ...line } : createBlankRepairLine());
     setRepairSheetEditingId(line?.id ?? null);
     setRepairSheetRemovedPhotos([]);
+    setShowRepairSheetErrors(Boolean(line && showRepairErrors));
   }
 
   function openRepairSheetForVehiclePart(vehiclePart: VehiclePart) {
+    const existingLines = lines.filter((line) => line.vehiclePartId === vehiclePart.id);
+    if (existingLines.length > 1) {
+      setRepairZoneToChoose(vehiclePart);
+      return;
+    }
+    if (existingLines.length === 1) {
+      openRepairSheet(existingLines[0]);
+      return;
+    }
+
     setRepairSheetLine({
       ...createBlankRepairLine(),
       vehiclePartId: vehiclePart.id,
@@ -416,6 +379,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     });
     setRepairSheetEditingId(null);
     setRepairSheetRemovedPhotos([]);
+    setShowRepairSheetErrors(false);
   }
 
   function closeRepairSheet(cleanupPhotos = true) {
@@ -462,7 +426,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     setLines((current) =>
       current.map((line) =>
         line.id === id
-          ? { ...line, photos: [...line.photos, photo].slice(0, maximumDamagePhotos) }
+          ? { ...line, photos: [...line.photos, photo] }
           : line,
       ),
     );
@@ -475,7 +439,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       current
         ? {
             ...current,
-            photos: [...current.photos, photo].slice(0, maximumDamagePhotos),
+            photos: [...current.photos, photo],
           }
         : current,
     );
@@ -529,13 +493,18 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   }
 
   function saveRepairSheetLine() {
-    if (!repairSheetLine?.repairTypeId) {
-      toast.error("Selectionne un type de reparation.");
-      return;
-    }
+    if (!repairSheetLine) return;
 
-    if (!isVehiclePartOptional(repairSheetLine.repairTypeId) && !repairSheetLine.vehiclePartId) {
-      toast.error("Selectionne un element pour cette reparation.");
+    const errors = getRepairLineErrors(repairSheetLine);
+    const originalLine = lines.find((line) => line.id === repairSheetEditingId);
+    if (
+      originalLine?.vehiclePartId === repairSheetLine.vehiclePartId &&
+      repairSheetLine.photos.length < originalLine.photos.length
+    ) {
+      delete errors.photos;
+    }
+    if (Object.keys(errors).length > 0) {
+      setShowRepairSheetErrors(true);
       return;
     }
 
@@ -608,7 +577,22 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       checkDate,
       city,
       notes: notes || undefined,
-      items: decisionItems,
+      items: lines.map((line): RepairDecisionInputItem => ({
+        repairTypeId: line.repairTypeId,
+        vehiclePartId: line.vehiclePartId || undefined,
+        quantity: line.quantity,
+        comment: line.comment || undefined,
+        partOrderRequired: line.partOrderRequired,
+        photos: line.photos.map((photo) => ({
+          publicId: photo.publicId,
+          assetId: photo.assetId,
+          secureUrl: cloudinaryStorageUrl(photo.secureUrl),
+          width: photo.width,
+          height: photo.height,
+          bytes: photo.bytes,
+          format: photo.format,
+        })),
+      })),
     };
   }
 
@@ -632,7 +616,16 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       return false;
     }
 
-    return true;
+    return activeStep !== 2 || validateRepairLines();
+  }
+
+  function validateRepairLines() {
+    if (!incompleteRepairCount) return true;
+
+    setShowRepairErrors(true);
+    setIsRecapOpen(false);
+    setActiveStep(2);
+    return false;
   }
 
   async function saveVehicleCheck(shouldComplete: boolean) {
@@ -645,15 +638,24 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       return;
     }
 
-    if (!validateRequiredFields()) {
+    if (!validateRequiredFields() || !validateRepairLines()) {
       return;
     }
 
     setIsSaving(true);
     try {
       const payload = buildPayload();
+      const existingItemIds = new Set(initialVehicleCheck?.items.map((item) => item.id));
       const savedVehicleCheck = initialVehicleCheck
-        ? await businessService.updateVehicleCheck(initialVehicleCheck.id, payload)
+        ? await businessService.updateVehicleCheck(initialVehicleCheck.id, {
+            ...payload,
+            expectedUpdatedAt: initialVehicleCheck.updatedAt,
+            notes,
+            items: payload.items.map((item, index) => ({
+              ...item,
+              id: existingItemIds.has(lines[index].id) ? lines[index].id : null,
+            })),
+          })
         : await businessService.createVehicleCheck(payload);
 
       const finalVehicleCheck = shouldComplete
@@ -678,7 +680,11 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
         return;
       }
 
+      const conflictMessage = isAxiosError(error) && error.response?.status === 409
+        ? error.response.data?.message
+        : undefined;
       toast.error(
+        typeof conflictMessage === "string" ? conflictMessage :
         shouldComplete
           ? "Impossible de terminer ce controle terrain."
           : "Impossible d'enregistrer le controle.",
@@ -691,6 +697,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (repairSheetLine) return;
     await saveVehicleCheck(false);
   }
 
@@ -704,7 +711,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       return;
     }
 
-    if (!validateRequiredFields()) {
+    if (!validateRequiredFields() || !validateRepairLines()) {
       return;
     }
 
@@ -779,6 +786,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   }
 
   const isLastStep = activeStep === formSteps.length - 1;
+  const repairRecap = <RecordedRepairs lines={lines} repairTypes={repairTypes} vehicleParts={vehicleParts} />;
 
   return (
     <form className="scroll-mt-16 space-y-4 pb-24 md:space-y-6 md:pb-0" ref={formRef} onSubmit={handleSubmit}>
@@ -862,8 +870,8 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
             </div>
 
             {licensePlate ? (
-              <div className="rounded-md border border-teal-200 bg-teal-50 p-4 text-center">
-                <p className="text-xs font-medium uppercase text-teal-700">Vehicule identifie</p>
+              <div className="rounded-md border border-avis-blue/20 bg-avis-blue-surface p-4 text-center">
+                <p className="text-xs font-medium uppercase text-avis-blue">Vehicule identifie</p>
                 <p className="mt-1 text-2xl font-semibold text-gray-950">
                   {formatLicensePlate(
                     normalizeLicensePlate(licensePlate),
@@ -975,43 +983,43 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
       {activeStep === 2 ? (
       <Card>
-        <CardHeader className="flex-row items-center justify-between gap-3 p-4 md:p-6">
-          <div>
-            <CardTitle>Reparations observees</CardTitle>
-            <p className="mt-1 text-sm text-gray-500">{lines.length} ligne{lines.length > 1 ? "s" : ""} saisie{lines.length > 1 ? "s" : ""}</p>
+        <CardHeader className="flex-row flex-wrap items-center justify-between gap-3 p-4 md:p-6">
+          <div className="min-w-0">
+            <CardTitle>Dégâts constatés</CardTitle>
+            <p aria-live="polite" className="mt-1 text-sm text-slate-600">
+              {lines.length === 0 ? "Aucun dégât saisi" : lines.length === 1 ? "1 dégât saisi" : `${lines.length} dégâts saisis`}
+            </p>
           </div>
-          <Button className="hidden shrink-0 md:inline-flex" disabled={!repairTypes.length} type="button" variant="outline" onClick={addLine}>
-            <Plus className="h-4 w-4" />
-            Ajouter
-          </Button>
-          <Button className="shrink-0 md:hidden" disabled={!repairTypes.length} type="button" variant="outline" onClick={() => openRepairSheet()}>
-            <Plus className="h-4 w-4" />
-            Ajouter
+          <Button className="shrink-0 border-avis-blue/25 text-avis-blue hover:bg-avis-blue/5 focus-visible:outline-2 focus-visible:outline-avis-blue" disabled={!repairTypes.length} type="button" variant="outline" onClick={() => openRepairSheet()}>
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            Ajouter manuellement
           </Button>
         </CardHeader>
         <CardContent className="space-y-3 p-4 pt-0 md:p-6 md:pt-0">
           <VehicleExteriorSelector
-            selectedPartCounts={selectedPartCounts}
+            damageByPart={damageByPart}
+            maximumPhotosPerZone={maximumDamagePhotosPerZone}
             vehicleParts={vehicleParts}
             onSelect={openRepairSheetForVehiclePart}
           />
-          {!lines.length ? (
-            <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-600">
-              <p>Aucune reparation ajoutee pour le moment.</p>
-              <p className="mt-1 text-gray-500">
-                Si le vehicule n'a aucun degat particulier, tu peux passer directement a l'etape suivante.
-              </p>
-            </div>
+          {showRepairErrors && incompleteRepairCount > 0 ? (
+            <p className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800" role="alert">
+              {incompleteRepairCount === 1
+                ? "Complète ou retire le dégât signalé pour continuer."
+                : `Complète ou retire les ${incompleteRepairCount} dégâts signalés pour continuer.`}
+            </p>
           ) : null}
+          {!lines.length ? (
+            <p className="text-sm text-slate-600">
+              Tu peux passer à l’étape suivante si tu n’as relevé aucun dégât.
+            </p>
+          ) : null}
+          {lines.length > 0 ? <h3 className="pt-1 text-sm font-semibold text-slate-900">Détail des dégâts saisis</h3> : null}
           {lines.map((line, index) => {
-            const previewLine = activePreview?.items.find(
-              (item) =>
-                item.repairTypeId === line.repairTypeId &&
-                (line.vehiclePartId
-                  ? item.vehiclePartId === line.vehiclePartId
-                  : item.vehiclePartCode === "UNKNOWN"),
-            );
             const lineRequiresNoVehiclePart = isVehiclePartOptional(line.repairTypeId);
+            const errors = showRepairErrors ? getRepairLineErrors(line) : {};
+            const errorMessages = Object.values(errors);
+            const borderClass = errorMessages.length ? "border-red-300" : "border-gray-200";
             const repairTypeName = repairTypes.find((repairType) => repairType.id === line.repairTypeId)?.name ?? "-";
             const vehiclePartName = lineRequiresNoVehiclePart
               ? "Aucun element requis"
@@ -1020,12 +1028,12 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
             return (
               <div key={line.id}>
-                <div className="flex min-h-28 overflow-hidden rounded-lg border border-gray-200 bg-white md:hidden">
+                <div className={`flex min-h-28 overflow-hidden rounded-lg border bg-white md:hidden ${borderClass}`}>
                   <button
                     aria-label={
                       firstPhoto
-                        ? `Modifier la reparation ${vehiclePartName}`
-                        : `Ajouter une photo a la reparation ${vehiclePartName}`
+                        ? `Modifier le dégât : ${vehiclePartName}`
+                        : `Ajouter une photo : ${vehiclePartName}`
                     }
                     className="relative w-24 shrink-0 overflow-hidden border-r border-gray-100 bg-gray-50"
                     type="button"
@@ -1033,7 +1041,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                   >
                     {firstPhoto ? (
                       <img
-                        alt={`Degat ${vehiclePartName}`}
+                        alt={`Dégât : ${vehiclePartName}`}
                         className="h-full w-full object-cover"
                         decoding="async"
                         loading="lazy"
@@ -1055,22 +1063,20 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                   </button>
 
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3">
-                    <div className="flex min-w-0 items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                          Reparation {index + 1}
-                        </p>
-                        <p className="mt-0.5 truncate text-sm font-semibold text-gray-950">
-                          {vehiclePartName}
-                        </p>
-                        <p className="truncate text-xs text-gray-500">
-                          {repairTypeName}
-                        </p>
-                      </div>
-                      {previewLine ? (
-                        <DecisionBadge status={previewLine.decisionStatus} />
-                      ) : null}
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-400">
+                        Dégât {index + 1}
+                      </p>
+                      <p className="mt-0.5 truncate text-sm font-semibold text-gray-950">
+                        {vehiclePartName}
+                      </p>
+                      <p className="truncate text-xs text-gray-500">
+                        {repairTypeName}
+                      </p>
                     </div>
+                    {errorMessages.length > 0 ? (
+                      <p className="text-xs font-medium text-red-700">{errorMessages.join(" ")}</p>
+                    ) : null}
 
                     <div className="flex min-w-0 items-end justify-between gap-2">
                       <div className="min-w-0">
@@ -1083,7 +1089,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                       </div>
                       <div className="flex shrink-0 items-center gap-0.5">
                         <Button
-                          aria-label="Modifier la reparation"
+                          aria-label="Modifier le dégât"
                           className="h-8 w-8 p-0"
                           type="button"
                           variant="ghost"
@@ -1092,7 +1098,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                           <Pencil className="h-4 w-4" />
                         </Button>
                         <Button
-                          aria-label="Retirer la reparation"
+                          aria-label="Retirer le dégât"
                           className="h-8 w-8 p-0 text-red-600 hover:bg-red-50"
                           type="button"
                           variant="ghost"
@@ -1105,12 +1111,12 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                   </div>
                 </div>
 
-                <details className="group hidden overflow-hidden rounded-lg border border-gray-200 bg-white md:block">
+                <details className={`group hidden overflow-hidden rounded-lg border bg-white md:block ${borderClass}`}>
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition hover:bg-gray-50">
                     <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
                       {firstPhoto ? (
                         <img
-                          alt={`Degat ${vehiclePartName}`}
+                          alt={`Dégât : ${vehiclePartName}`}
                           className="h-full w-full object-cover"
                           decoding="async"
                           loading="lazy"
@@ -1125,7 +1131,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
                     <span className="min-w-0 flex-1">
                       <span className="block text-[10px] font-semibold uppercase tracking-wide text-gray-400">
-                        Reparation {index + 1}
+                        Dégât {index + 1}
                       </span>
                       <span className="block truncate text-sm font-semibold text-gray-950">
                         {vehiclePartName}
@@ -1138,13 +1144,13 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                           {line.comment}
                         </span>
                       ) : null}
+                      {errorMessages.length > 0 ? (
+                        <span className="mt-1 block text-xs font-medium text-red-700">{errorMessages.join(" ")}</span>
+                      ) : null}
                     </span>
 
                     <span className="flex shrink-0 items-center gap-3">
                       {line.partOrderRequired ? <PartOrderDraftBadge inline /> : null}
-                      {previewLine ? (
-                        <DecisionBadge status={previewLine.decisionStatus} />
-                      ) : null}
                       <span className="text-xs text-gray-500">
                         {line.photos.length} photo
                         {line.photos.length > 1 ? "s" : ""}
@@ -1156,10 +1162,10 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                   <div className="space-y-3 border-t border-gray-100 p-4">
                     <div className="flex items-center justify-between gap-3">
                       <p className="text-xs font-medium text-gray-500">
-                        Modifier la reparation
+                        Modifier le dégât
                       </p>
                       <Button
-                        aria-label="Retirer la reparation"
+                        aria-label="Retirer le dégât"
                         className="h-8 px-2 text-red-600 hover:bg-red-50"
                         type="button"
                         variant="ghost"
@@ -1171,6 +1177,8 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                     </div>
 
                     <RepairEditorFields
+                      errors={errors}
+                      otherZonePhotoCount={getOtherZonePhotoCount(line, true)}
                       photoUploadKey={`line:${line.id}`}
                       line={line}
                       repairTypes={repairTypes}
@@ -1184,17 +1192,6 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                       onRepairTypeChange={(repairTypeId) => changeRepairType(line.id, repairTypeId)}
                     />
 
-                    {previewLine ? (
-                      <div className="flex items-center justify-between gap-3 rounded-md bg-gray-50 p-3 text-sm text-gray-600">
-                        <div className="flex items-center gap-2">
-                          <DecisionBadge status={previewLine.decisionStatus} />
-                          <span>{previewLine.decisionMessage}</span>
-                        </div>
-                        <span className="font-medium text-gray-950">
-                          {formatMoney(previewLine.totalInternalSavingAmount)} economie reference
-                        </span>
-                      </div>
-                    ) : null}
                   </div>
                 </details>
               </div>
@@ -1208,14 +1205,10 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
         <div className="space-y-4">
           <Card>
             <CardHeader className="p-4 md:p-6">
-              <CardTitle>Synthese decision</CardTitle>
+              <CardTitle>Dégâts relevés</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 p-4 pt-0 md:p-6 md:pt-0">
-              <DecisionSummaryPanel
-                agencyName={selectedAgency ? formatAgencyOption(selectedAgency) : "-"}
-                manufacturerName={selectedManufacturer?.name ?? "-"}
-                preview={activePreview}
-              />
+              {repairRecap}
             </CardContent>
           </Card>
           <Card>
@@ -1232,14 +1225,6 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       ) : null}
 
       <div className="fixed inset-x-0 bottom-0 z-40 border-t border-gray-200 bg-white/95 p-3 shadow-lg backdrop-blur md:hidden">
-        {activeStep >= 2 ? (
-          <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="text-gray-500">Economie reference</span>
-            <span className="font-semibold text-teal-700">
-              {formatMoney(activePreview?.totalInternalSavingAmount)}
-            </span>
-          </div>
-        ) : null}
         <StepActions
           activeStep={activeStep}
           isCheckingDuplicate={isCheckingDuplicate}
@@ -1265,27 +1250,27 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
         />
       </div>
 
-      {activeStep === 2 && !repairSheetLine ? (
-        <Button
-          aria-label="Ajouter une reparation"
-          className="fixed bottom-24 right-4 z-40 h-12 w-12 rounded-full shadow-lg md:hidden"
-          disabled={!repairTypes.length}
-          size="icon"
-          type="button"
-          onClick={() => openRepairSheet()}
-        >
-          <Plus className="h-5 w-5" />
-        </Button>
+      {repairZoneToChoose ? (
+        <RepairZonePicker
+          zone={repairZoneToChoose}
+          lines={lines.filter((line) => line.vehiclePartId === repairZoneToChoose.id)}
+          repairTypes={repairTypes}
+          onSelect={openRepairSheet}
+          onClose={() => setRepairZoneToChoose(null)}
+        />
       ) : null}
 
       {repairSheetLine ? (
         <RepairBottomSheet
+          errors={showRepairSheetErrors
+            ? getRepairLineErrors(repairSheetLine)
+            : {}}
+          otherZonePhotoCount={getOtherZonePhotoCount(repairSheetLine, true)}
           isPhotoUploading={
             (photoUploadCounts[`repair-sheet:${repairSheetLine.id}`] ?? 0) > 0
           }
           isEditing={Boolean(repairSheetEditingId)}
           line={repairSheetLine}
-          preview={repairSheetPreview}
           repairTypes={repairTypes}
           vehicleParts={vehicleParts}
           isVehiclePartOptional={isVehiclePartOptional}
@@ -1324,11 +1309,12 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
           licensePlateCountry={licensePlateCountry}
           manufacturerName={selectedManufacturer?.name ?? "-"}
           notes={notes}
-          preview={activePreview}
           selectedAgencyName={selectedAgency ? formatAgencyOption(selectedAgency) : "-"}
           onCancel={() => setIsRecapOpen(false)}
           onConfirm={() => void saveVehicleCheck(true)}
-        />
+        >
+          {repairRecap}
+        </ValidationRecap>
       ) : null}
     </form>
   );
@@ -1374,9 +1360,9 @@ function StepHeader({
           </div>
 
           {showsVehicleContext ? (
-            <div className="flex min-w-0 items-center gap-2 rounded-md border border-teal-200 bg-teal-50 px-2.5 py-1.5 md:min-w-72 md:gap-3 md:px-3 md:py-2">
+            <div className="flex min-w-0 items-center gap-2 rounded-md border border-avis-blue/20 bg-avis-blue-surface px-2.5 py-1.5 md:min-w-72 md:gap-3 md:px-3 md:py-2">
               <div className="min-w-0 flex-1">
-                <p className="hidden text-[9px] font-semibold uppercase tracking-wide text-teal-700 md:block">
+                <p className="hidden text-[9px] font-semibold uppercase tracking-wide text-avis-blue md:block">
                   Véhicule en cours
                 </p>
                 <div className="flex min-w-0 items-baseline gap-2">
@@ -1391,7 +1377,7 @@ function StepHeader({
                 </div>
               </div>
               <button
-                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-teal-800 hover:bg-white/70"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-md px-2 text-[11px] font-semibold text-avis-blue hover:bg-white/70"
                 title="Modifier le véhicule"
                 type="button"
                 onClick={onEditVehicle}
@@ -1417,13 +1403,13 @@ function StepHeader({
                 <span
                   className={[
                     "mb-0.5 block h-1 rounded-full md:mb-2 md:h-1.5",
-                    isActive || isDone ? "bg-teal-700" : "bg-gray-200",
+                    isActive || isDone ? "bg-avis-blue" : "bg-gray-200",
                   ].join(" ")}
                 />
                 <span
                   className={[
                     "block truncate text-[10px] font-medium md:text-xs",
-                    isActive ? "text-teal-800" : "text-gray-500",
+                    isActive ? "text-avis-blue" : "text-gray-500",
                   ].join(" ")}
                 >
                   {step.title}
@@ -1508,11 +1494,61 @@ function StepActions({
   );
 }
 
+function RepairZonePicker({
+  zone,
+  lines,
+  repairTypes,
+  onSelect,
+  onClose,
+}: {
+  zone: VehiclePart;
+  lines: DraftRepairLine[];
+  repairTypes: RepairType[];
+  onSelect: (line: DraftRepairLine) => void;
+  onClose: () => void;
+}) {
+  const titleId = useId();
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end bg-black/40 sm:items-center sm:justify-center sm:p-4">
+      <section aria-labelledby={titleId} aria-modal="true" className="max-h-[85vh] w-full overflow-y-auto rounded-t-xl bg-white p-4 shadow-xl sm:max-w-md sm:rounded-xl" role="dialog">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-gray-950" id={titleId}>{zone.name}</h2>
+            <p className="text-sm text-gray-600">Choisis le dégât à modifier.</p>
+          </div>
+          <Button aria-label="Fermer" size="icon" type="button" variant="ghost" onClick={onClose}>
+            <X className="h-5 w-5" />
+          </Button>
+        </div>
+        <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
+          {lines.map((line) => (
+            <li key={line.id}>
+              <button className="flex min-h-12 w-full items-center justify-between gap-3 p-3 text-left hover:bg-avis-blue/5" type="button" onClick={() => onSelect(line)}>
+                <span className="min-w-0">
+                  <span className="block text-sm font-medium text-gray-950">
+                    {repairTypes.find((type) => type.id === line.repairTypeId)?.name ?? "Réparation"}
+                  </span>
+                  {line.comment.trim() ? <span className="block truncate text-xs text-gray-600">{line.comment}</span> : null}
+                </span>
+                <span className="shrink-0 text-xs text-gray-600">
+                  {line.photos.length} photo{line.photos.length > 1 ? "s" : ""}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
 function RepairBottomSheet({
+  errors,
   isEditing,
   isPhotoUploading,
   line,
-  preview,
+  otherZonePhotoCount,
   repairTypes,
   vehicleParts,
   photoUploadKey,
@@ -1526,10 +1562,11 @@ function RepairBottomSheet({
   onVehiclePartChange,
   onRepairTypeChange,
 }: {
+  errors: RepairLineErrors;
   isEditing: boolean;
   isPhotoUploading: boolean;
   line: DraftRepairLine;
-  preview: RepairDecisionPreview | null;
+  otherZonePhotoCount: number;
   repairTypes: RepairType[];
   vehicleParts: VehiclePart[];
   photoUploadKey: string;
@@ -1543,19 +1580,17 @@ function RepairBottomSheet({
   onVehiclePartChange: (vehiclePartId: string) => void;
   onRepairTypeChange: (repairTypeId: string) => void;
 }) {
-  const previewItem = preview?.items[0];
-
   return (
     <div className="fixed inset-0 z-50 flex items-end bg-black/40 motion-safe:animate-[vehicle-check-sheet-overlay-in_160ms_ease-out] md:items-stretch md:justify-end">
       <div className="max-h-[94vh] w-full overflow-hidden rounded-t-xl bg-white shadow-xl motion-safe:animate-[vehicle-check-sheet-in_220ms_cubic-bezier(0.22,1,0.36,1)] md:h-full md:max-h-none md:max-w-xl md:rounded-none">
         <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3">
           <div>
             <h2 className="text-base font-semibold text-gray-950">
-              {isEditing ? "Modifier la reparation" : "Nouvelle reparation"}
+              {isEditing ? "Modifier le dégât" : "Nouveau dégât"}
             </h2>
           </div>
           <button
-            aria-label="Fermer la fiche reparation"
+            aria-label="Fermer la fiche du dégât"
             className="rounded-md p-2 text-gray-500 hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40"
             disabled={isPhotoUploading}
             type="button"
@@ -1565,27 +1600,12 @@ function RepairBottomSheet({
           </button>
         </div>
 
-        <div className="max-h-[calc(94vh-112px)] overflow-x-hidden overflow-y-auto p-4 pt-3 md:max-h-[calc(100dvh-112px)]">
-          {previewItem ? (
-            <div className="mb-3 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-gray-950">Decision provisoire</p>
-                  <p className="mt-0.5 truncate text-gray-600">{previewItem.decisionMessage}</p>
-                </div>
-                <DecisionBadge status={previewItem.decisionStatus} />
-              </div>
-              <div className="mt-2 flex items-center justify-between text-gray-600">
-                <span>Economie reference</span>
-                <span className="font-semibold text-gray-950">
-                  {formatMoney(previewItem.totalInternalSavingAmount)}
-                </span>
-              </div>
-            </div>
-          ) : null}
+        <div className="max-h-[calc(94vh-112px)] space-y-3 overflow-x-hidden overflow-y-auto p-4 pt-3 md:max-h-[calc(100dvh-112px)]">
           <RepairEditorFields
+            errors={errors}
             layout="sheet"
             line={line}
+            otherZonePhotoCount={otherZonePhotoCount}
             photoUploadKey={photoUploadKey}
             repairTypes={repairTypes}
             vehicleParts={vehicleParts}
@@ -1617,8 +1637,10 @@ function RepairBottomSheet({
 }
 
 function RepairEditorFields({
+  errors,
   layout = "default",
   line,
+  otherZonePhotoCount,
   photoUploadKey,
   repairTypes,
   vehicleParts,
@@ -1630,8 +1652,10 @@ function RepairEditorFields({
   onVehiclePartChange,
   onRepairTypeChange,
 }: {
+  errors: RepairLineErrors;
   layout?: "default" | "sheet";
   line: DraftRepairLine;
+  otherZonePhotoCount: number;
   photoUploadKey: string;
   repairTypes: RepairType[];
   vehicleParts: VehiclePart[];
@@ -1643,117 +1667,121 @@ function RepairEditorFields({
   onVehiclePartChange: (vehiclePartId: string) => void;
   onRepairTypeChange: (repairTypeId: string) => void;
 }) {
+  const fieldId = useId();
   const lineRequiresNoVehiclePart = isVehiclePartOptional(line.repairTypeId);
+  const selectedPart = vehicleParts.find((part) => part.id === line.vehiclePartId);
+  const isSuggestedType = Boolean(line.repairTypeId && line.repairTypeId === suggestedRepairTypeId(selectedPart, repairTypes));
   const gridClass =
     layout === "sheet" ? "grid gap-3" : "grid gap-3 lg:grid-cols-2";
-  const quickButtonsClass =
-    layout === "sheet"
-      ? "mt-2 flex w-full min-w-0 flex-nowrap gap-1.5 overflow-x-auto overscroll-x-contain pb-1 [scrollbar-width:none] [touch-action:pan-x] [&::-webkit-scrollbar]:hidden"
-      : "mt-2 flex flex-wrap gap-1.5";
-  const quickButtonClass = layout === "sheet" ? "shrink-0 whitespace-nowrap" : "";
 
   return (
     <div className="space-y-3">
       <div className={gridClass}>
         <div className="min-w-0 space-y-2">
-          <Label>Element</Label>
+          <Label htmlFor={lineRequiresNoVehiclePart ? undefined : `${fieldId}-part`}>Élément</Label>
           {lineRequiresNoVehiclePart ? (
-            <div className="rounded-md border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-sm text-gray-500 md:py-2.5">
-              Aucun element requis pour ce type.
-            </div>
+            <p className="text-sm text-gray-500">Aucun élément requis pour ce type.</p>
           ) : (
             <VehiclePartAutocomplete
               compact={layout === "sheet"}
+              id={`${fieldId}-part`}
+              errorId={errors.vehiclePart ? `${fieldId}-part-error` : undefined}
               vehicleParts={vehicleParts}
               value={line.vehiclePartId}
               onChange={onVehiclePartChange}
             />
           )}
+          {errors.vehiclePart ? (
+            <p className="text-xs font-medium text-red-700" id={`${fieldId}-part-error`} role="alert">
+              {errors.vehiclePart}
+            </p>
+          ) : null}
         </div>
 
         <div className="min-w-0 space-y-2">
-          <Label>Type</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label htmlFor={`${fieldId}-type`}>Type de réparation</Label>
+            {isSuggestedType ? <span className="text-xs font-medium text-avis-blue">Suggéré pour cet élément</span> : null}
+          </div>
           <select
-            className="h-12 w-full rounded-md border border-gray-200 bg-white px-3 text-base text-gray-950 shadow-sm md:h-10 md:text-sm"
+            aria-describedby={errors.repairType ? `${fieldId}-type-error` : undefined}
+            aria-invalid={Boolean(errors.repairType)}
+            className={`h-12 w-full rounded-md border px-3 text-base text-gray-950 shadow-sm md:h-10 md:text-sm ${
+              errors.repairType ? "border-red-400 bg-white" : isSuggestedType ? "border-avis-blue bg-avis-blue-surface font-medium" : "border-gray-200 bg-white"
+            }`}
+            id={`${fieldId}-type`}
             value={line.repairTypeId}
             onChange={(event) => onRepairTypeChange(event.target.value)}
           >
-            <option value="">Selectionner un type</option>
+            <option value="">Sélectionner un type</option>
             {repairTypes.map((repairType) => (
               <option key={repairType.id} value={repairType.id}>
                 {repairType.name}
               </option>
             ))}
           </select>
-          {line.repairTypeId &&
-          line.repairTypeId ===
-            suggestedRepairTypeId(
-              vehicleParts.find((vehiclePart) => vehiclePart.id === line.vehiclePartId),
-              repairTypes,
-            ) ? (
-            <p className="text-xs font-medium text-teal-700">
-              Type suggere automatiquement, modifiable si besoin.
+          {errors.repairType ? (
+            <p className="text-xs font-medium text-red-700" id={`${fieldId}-type-error`} role="alert">
+              {errors.repairType}
             </p>
           ) : null}
-          <div className={quickButtonsClass}>
-            {repairTypes
-              .filter((repairType) => repairType.isActive)
-              .slice(0, 10)
-              .map((repairType) => (
-                <button
-                  className={[
-                    quickButtonClass,
-                    "rounded-md px-2 py-1 text-xs font-medium",
-                    repairType.id === line.repairTypeId
-                      ? "bg-teal-50 text-teal-800"
-                      : "bg-gray-100 text-gray-600 hover:bg-teal-50 hover:text-teal-800",
-                  ].join(" ")}
-                  key={repairType.id}
-                  type="button"
-                  onClick={() => onRepairTypeChange(repairType.id)}
-                >
-                  {repairType.name}
-                </button>
-              ))}
-          </div>
         </div>
-
       </div>
 
-      <div className="space-y-2">
-        <Label>Commentaire</Label>
-        <Input
-          className="h-12 text-base md:h-10 md:text-sm"
-          placeholder="Ex: rayure profonde"
-          value={line.comment}
-          onChange={(event) => onPatch({ comment: event.target.value })}
-        />
-      </div>
+      {errors.quantity ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-md border border-red-200 bg-red-50 p-2">
+          <p className="text-xs font-medium text-red-700" role="alert">{errors.quantity}</p>
+          <Button size="sm" type="button" variant="outline" onClick={() => onPatch({ quantity: 1 })}>
+            Remettre la quantité à 1
+          </Button>
+        </div>
+      ) : null}
 
       <RepairPhotoField
         compact={layout === "sheet"}
+        otherZonePhotoCount={otherZonePhotoCount}
         photoUploadKey={photoUploadKey}
         photos={line.photos}
         onAdd={onAddPhoto}
         onRemove={onRemovePhoto}
         onUploadCountChange={onPhotoUploadCountChange}
       />
+      {errors.photos ? <p className="text-xs font-medium text-red-700" role="alert">{errors.photos}</p> : null}
 
-      <label className="flex items-center gap-3 rounded-md border border-gray-200 bg-gray-50 px-3 py-3 text-sm text-gray-700">
-        <input
-          checked={line.partOrderRequired}
-          className="h-4 w-4 accent-teal-700"
-          type="checkbox"
-          onChange={(event) => onPatch({ partOrderRequired: event.target.checked })}
-        />
-        <span>A commander</span>
-      </label>
+      <details className="group/repair-options rounded-md border border-gray-200">
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium text-gray-700">
+          <span>{line.partOrderRequired ? "Détails · Pièce à commander" : line.comment.trim() ? "Détails · Commentaire ajouté" : "Commentaire ou pièce à commander"}</span>
+          <ChevronDown className="h-4 w-4 shrink-0 text-gray-400 group-open/repair-options:rotate-180" />
+        </summary>
+        <div className="space-y-3 border-t border-gray-100 p-3">
+          <div className="space-y-2">
+            <Label htmlFor={`${fieldId}-comment`}>Commentaire</Label>
+            <Input
+              className="h-12 text-base md:h-10 md:text-sm"
+              id={`${fieldId}-comment`}
+              placeholder="Ex. : rayure profonde"
+              value={line.comment}
+              onChange={(event) => onPatch({ comment: event.target.value })}
+            />
+          </div>
+          <label className="flex min-h-11 items-center gap-3 text-sm text-gray-700">
+            <input
+              checked={line.partOrderRequired}
+              className="h-4 w-4 accent-avis-blue"
+              type="checkbox"
+              onChange={(event) => onPatch({ partOrderRequired: event.target.checked })}
+            />
+            <span>Pièce à commander</span>
+          </label>
+        </div>
+      </details>
     </div>
   );
 }
 
 function RepairPhotoField({
   compact = false,
+  otherZonePhotoCount,
   photoUploadKey,
   photos,
   onAdd,
@@ -1761,6 +1789,7 @@ function RepairPhotoField({
   onUploadCountChange,
 }: {
   compact?: boolean;
+  otherZonePhotoCount: number;
   photoUploadKey: string;
   photos: DamagePhoto[];
   onAdd: (file: File) => Promise<DamagePhoto>;
@@ -1878,18 +1907,17 @@ function RepairPhotoField({
 
     const remainingSlots = Math.max(
       0,
-      maximumDamagePhotos - photos.length - queue.length,
+      maximumDamagePhotosPerZone - otherZonePhotoCount - photos.length - queue.length,
     );
     const selectedFiles = Array.from(files);
-    const validFiles = selectedFiles
-      .filter((file) => file.type.startsWith("image/"))
-      .slice(0, remainingSlots);
+    const imageFiles = selectedFiles.filter((file) => file.type.startsWith("image/"));
+    const validFiles = imageFiles.slice(0, remainingSlots);
 
     if (validFiles.length < selectedFiles.length) {
       toast.error(
-        remainingSlots === 0
-          ? "Trois photos maximum par reparation."
-          : "Certaines photos n'ont pas ete ajoutees.",
+        imageFiles.length > remainingSlots
+          ? `${maximumDamagePhotosPerZone} photos maximum par zone.`
+          : "Certains fichiers ne sont pas des images.",
       );
     }
 
@@ -1932,6 +1960,8 @@ function RepairPhotoField({
   }
 
   const displayedPhotoCount = photos.length + queue.length;
+  const zonePhotoCount = displayedPhotoCount + otherZonePhotoCount;
+  const canAddPhoto = zonePhotoCount < maximumDamagePhotosPerZone;
   const activeUploadCount = queue.filter((item) =>
     ["optimizing", "uploading", "cancelling"].includes(item.status),
   ).length;
@@ -1939,9 +1969,9 @@ function RepairPhotoField({
   return (
     <div className={compact ? "space-y-1.5" : "space-y-2"}>
       <div className="flex items-center justify-between gap-3">
-        <Label>{compact ? "Photos" : "Photos du degat"}</Label>
+        <Label>Photos du dégât</Label>
         <span className="text-xs text-gray-500">
-          {displayedPhotoCount}/{maximumDamagePhotos} · Facultatif
+          {zonePhotoCount}/{maximumDamagePhotosPerZone} par zone
         </span>
       </div>
       <input
@@ -1953,11 +1983,25 @@ function RepairPhotoField({
         type="file"
         onChange={(event) => handleFiles(event.target.files)}
       />
+      {canAddPhoto ? (
+        <Button
+          className="h-12 w-full justify-center border-avis-blue/20 bg-avis-blue-surface text-avis-blue hover:bg-avis-blue-tint hover:text-avis-blue-dark"
+          type="button"
+          variant="outline"
+          onClick={() => inputRef.current?.click()}
+        >
+          <Camera className="h-5 w-5" />
+          <span className="md:hidden">Prendre une photo</span>
+          <span className="hidden md:inline">Ajouter une photo</span>
+        </Button>
+      ) : null}
       <div
         className={
-          compact
-            ? "flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-            : "flex flex-wrap gap-2"
+          displayedPhotoCount === 0
+            ? "hidden"
+            : compact
+              ? "flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              : "flex flex-wrap gap-2"
         }
       >
         {photos.map((photo) => (
@@ -2003,7 +2047,7 @@ function RepairPhotoField({
             <div
               className={[
                 "relative shrink-0 overflow-hidden rounded-md border bg-gray-100",
-                isError ? "border-red-300" : "border-teal-200",
+                isError ? "border-red-300" : "border-avis-blue/20",
                 compact ? "h-16 w-16" : "h-28 w-28",
               ].join(" ")}
               key={item.id}
@@ -2050,34 +2094,14 @@ function RepairPhotoField({
             </div>
           );
         })}
-        {displayedPhotoCount < maximumDamagePhotos ? (
-          <button
-            className={[
-              "flex cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-gray-300 bg-gray-50 font-medium text-gray-600 hover:border-teal-400 hover:bg-teal-50 hover:text-teal-800",
-              compact
-                ? "h-16 w-16 shrink-0 gap-1 text-xs"
-                : "h-28 w-28 shrink-0 gap-1.5 text-xs",
-            ].join(" ")}
-            type="button"
-            onClick={() => inputRef.current?.click()}
-          >
-            <ImagePlus className={compact ? "h-4 w-4" : "h-5 w-5"} />
-            <span>{compact ? "Photo" : "Ajouter"}</span>
-          </button>
-        ) : null}
       </div>
       {activeUploadCount > 0 ? (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-teal-700">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-avis-blue">
           <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
           {activeUploadCount} photo{activeUploadCount > 1 ? "s" : ""} en cours
-          {displayedPhotoCount < maximumDamagePhotos
+          {canAddPhoto
             ? " d'envoi. Tu peux en ajouter une autre sans attendre."
             : " d'envoi en arriere-plan."}
-        </p>
-      ) : null}
-      {!compact ? (
-        <p className="text-xs text-gray-500">
-          {"Image compressee automatiquement avant l'envoi."}
         </p>
       ) : null}
     </div>
@@ -2086,11 +2110,15 @@ function RepairPhotoField({
 
 function VehiclePartAutocomplete({
   compact = false,
+  id,
+  errorId,
   vehicleParts,
   value,
   onChange,
 }: {
   compact?: boolean;
+  id: string;
+  errorId?: string;
   vehicleParts: VehiclePart[];
   value: string;
   onChange: (vehiclePartId: string) => void;
@@ -2142,9 +2170,12 @@ function VehiclePartAutocomplete({
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-gray-400" />
         <Input
+          aria-describedby={errorId}
+          aria-invalid={Boolean(errorId)}
           autoComplete="off"
-          className="h-12 pl-9 text-base md:h-10 md:text-sm"
-          placeholder="Rechercher un element..."
+          className={`h-12 pl-9 text-base md:h-10 md:text-sm ${errorId ? "border-red-400" : ""}`}
+          id={id}
+          placeholder="Rechercher un élément…"
           value={query}
           onBlur={() => {
             window.setTimeout(() => {
@@ -2166,8 +2197,8 @@ function VehiclePartAutocomplete({
             filteredVehicleParts.map((vehiclePart) => (
               <button
                 className={[
-                  "flex w-full items-start justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-teal-50",
-                  vehiclePart.id === value ? "bg-teal-50 text-teal-900" : "text-gray-800",
+                  "flex w-full items-start justify-between gap-3 px-3 py-2 text-left text-sm hover:bg-avis-blue-surface",
+                  vehiclePart.id === value ? "bg-avis-blue-surface text-avis-blue-dark" : "text-gray-800",
                 ].join(" ")}
                 key={vehiclePart.id}
                 type="button"
@@ -2188,7 +2219,7 @@ function VehiclePartAutocomplete({
         </div>
       ) : null}
 
-      {availableCategories.length ? (
+      {availableCategories.length > 0 && !selectedPart ? (
         <div
           className={
             compact
@@ -2200,7 +2231,7 @@ function VehiclePartAutocomplete({
             <button
               className={[
                 compact ? "shrink-0 whitespace-nowrap" : "",
-                "rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-teal-50 hover:text-teal-800",
+                "rounded-md bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 hover:bg-avis-blue-surface hover:text-avis-blue",
               ].join(" ")}
               key={category}
               type="button"
@@ -2218,149 +2249,39 @@ function VehiclePartAutocomplete({
   );
 }
 
-function DecisionSummaryPanel({
-  agencyName,
-  manufacturerName,
-  preview,
+function RecordedRepairs({
+  lines,
+  repairTypes,
+  vehicleParts,
 }: {
-  agencyName: string;
-  manufacturerName: string;
-  preview: RepairDecisionPreview | null;
+  lines: DraftRepairLine[];
+  repairTypes: RepairType[];
+  vehicleParts: VehiclePart[];
 }) {
-  const mandatoryItems = preview?.missingMandatoryRepairTypes ?? [];
-  const recommendedItems = preview?.recommendedRepairTypes ?? [];
-  const generalAlerts =
-    preview?.alerts.filter(
-      (alert) => !mandatoryItems.some((item) => item.message === alert),
-    ) ?? [];
-
-  if (!preview) {
-    return (
-      <div className="rounded-md border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
-        Aucune reparation renseignee. Tu peux continuer si le vehicule n'a aucun degat particulier.
-      </div>
-    );
+  if (!lines.length) {
+    return <p className="text-sm text-gray-600">Aucun dégât signalé.</p>;
   }
 
   return (
-    <>
-      {mandatoryItems.length ? (
-        <div className="rounded-md border border-red-200 bg-red-50 p-4 text-red-800">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-            <div>
-              <p className="font-semibold">A faire obligatoirement</p>
-              <div className="mt-2 space-y-1 text-sm">
-                {mandatoryItems.map((item) => (
-                  <p key={`${item.repairTypeId}-${item.vehiclePartId ?? "any"}`}>
-                    {item.vehiclePartName ? `${item.vehiclePartName} - ` : ""}
-                    {item.repairTypeName} doit etre ajoute avant la restitution.
-                  </p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-md border border-emerald-200 bg-emerald-50 p-4 text-emerald-800">
-          <div className="flex items-start gap-3">
-            <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
-            <div>
-              <p className="font-semibold">
-                {preview.items.length ? "Aucun blocage constructeur détecté" : "Aucun degat signale"}
-              </p>
-              <p className="mt-1 text-sm">
-                {preview.items.length
-                  ? "Tu peux vérifier les recommandations et alertes ci-dessous."
-                  : "Tu peux continuer et valider le controle tel quel si besoin."}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+    <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
+      {lines.map((line) => {
+        const repairType = repairTypes.find((type) => type.id === line.repairTypeId);
+        const vehiclePart = vehicleParts.find((part) => part.id === line.vehiclePartId);
+        const photoCount = line.photos.length;
 
-      {recommendedItems.length ? (
-        <div className="rounded-md border border-sky-200 bg-sky-50 p-4 text-sky-800">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-            <div>
-              <p className="font-semibold">Recommandations constructeur</p>
-              <div className="mt-2 space-y-1 text-sm">
-                {recommendedItems.map((item) => (
-                  <p key={`${item.repairTypeId}-${item.vehiclePartId ?? "any"}`}>{item.message}</p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      {generalAlerts.length ? (
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-4 text-amber-800">
-          <div className="flex items-start gap-3">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-            <div>
-              <p className="font-semibold">Alertes a verifier</p>
-              <div className="mt-2 space-y-1 text-sm">
-                {generalAlerts.map((alert) => (
-                  <p key={alert}>{alert}</p>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Summary label="Constructeur" value={manufacturerName} />
-        <Summary label="Agence" value={agencyName} />
-        <Summary label="Economie reference" value={formatMoney(preview.totalInternalSavingAmount)} />
-        <Summary label="Franchise constructeur" value={formatMoney(preview.constructorAllowanceAmount)} />
-        <Summary label="A commander" value={partOrderSummaryLabel(preview.items)} />
-      </div>
-
-      <div className="rounded-md border border-gray-200">
-        <div className="border-b border-gray-100 px-3 py-2">
-          <p className="text-sm font-medium text-gray-950">Decisions par reparation</p>
-        </div>
-        <div className="divide-y divide-gray-100">
-          {preview.items.length ? (
-            preview.items.map((item, index) => (
-              <div className="space-y-2 p-3" key={`${item.repairTypeId}-${item.vehiclePartId}-${index}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm text-gray-500">{item.vehiclePartName}</p>
-                    <p className="font-medium text-gray-950">
-                      {item.repairTypeName}
-                    </p>
-                    <p className="mt-1 text-sm text-gray-600">{item.decisionMessage}</p>
-                    {item.partOrderRequired ? <PartOrderDraftBadge /> : null}
-                  </div>
-                  <DecisionBadge status={item.decisionStatus} />
-                </div>
-                <div className="flex items-center justify-between text-sm text-gray-600">
-                  <span>{item.comment?.trim() ? item.comment : "Sans commentaire"}</span>
-                  <span className="font-medium text-gray-950">
-                    {formatMoney(item.totalInternalSavingAmount)}
-                  </span>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="p-3 text-sm text-gray-600">Aucun degat signale.</div>
-          )}
-        </div>
-      </div>
-    </>
-  );
-}
-
-function Summary({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md border border-gray-200 bg-white p-3">
-      <p className="text-xs font-medium uppercase text-gray-500">{label}</p>
-      <p className="mt-2 text-lg font-semibold text-gray-950">{value}</p>
-    </div>
+        return (
+          <li className="space-y-1 p-3" key={line.id}>
+            {vehiclePart ? <p className="text-sm text-gray-500">{vehiclePart.name}</p> : null}
+            <p className="text-sm font-semibold text-gray-950">
+              {repairType?.name ?? "Réparation"}
+            </p>
+            {line.comment.trim() ? <p className="text-sm text-gray-600">{line.comment}</p> : null}
+            {photoCount > 0 ? <p className="text-xs text-gray-500">{photoCount} photo{photoCount > 1 ? "s" : ""}</p> : null}
+            {line.partOrderRequired ? <PartOrderDraftBadge /> : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -2372,35 +2293,25 @@ function PartOrderDraftBadge({ inline = false }: { inline?: boolean }) {
   );
 }
 
-function partOrderSummaryLabel(items: RepairDecisionPreview["items"]) {
-  const count = items.filter((item) => item.partOrderRequired).length;
-
-  if (!count) {
-    return "Aucune";
-  }
-
-  return `${count} pièce${count > 1 ? "s" : ""}`;
-}
-
 function ValidationRecap({
+  children,
   city,
   isSaving,
   licensePlate,
   licensePlateCountry,
   manufacturerName,
   notes,
-  preview,
   selectedAgencyName,
   onCancel,
   onConfirm,
 }: {
+  children: ReactNode;
   city: string;
   isSaving: boolean;
   licensePlate: string;
   licensePlateCountry: string;
   manufacturerName: string;
   notes: string;
-  preview: RepairDecisionPreview | null;
   selectedAgencyName: string;
   onCancel: () => void;
   onConfirm: () => void;
@@ -2410,7 +2321,7 @@ function ValidationRecap({
       <div className="max-h-[92vh] w-full overflow-y-auto rounded-t-xl bg-white shadow-xl sm:mx-auto sm:max-w-2xl sm:rounded-lg">
         <div className="sticky top-0 flex items-start justify-between gap-4 border-b border-gray-100 bg-white p-4">
           <div>
-            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+            <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
               <FileText className="h-5 w-5" />
             </div>
             <h2 className="text-lg font-semibold text-gray-950">Recapitulatif avant fin du controle terrain</h2>
@@ -2441,51 +2352,12 @@ function ValidationRecap({
             <RecapLine label="Constructeur" value={manufacturerName} />
             <RecapLine label="Agence" value={selectedAgencyName} />
             <RecapLine label="Ville" value={city} />
-            <RecapLine label="Economie reference" value={formatMoney(preview?.totalInternalSavingAmount)} />
-            <RecapLine label="Franchise constructeur" value={formatMoney(preview?.constructorAllowanceAmount)} />
-            <RecapLine label="A commander" value={partOrderSummaryLabel(preview?.items ?? [])} />
           </div>
 
-          <div className="rounded-md border border-gray-200">
-            <div className="border-b border-gray-100 px-3 py-2 text-sm font-medium text-gray-950">
-              Reparations
-            </div>
-            <div className="divide-y divide-gray-100">
-              {preview?.items.length ? (
-                preview.items.map((item, index) => (
-                  <div className="space-y-2 p-3" key={`${item.repairTypeId}-${item.vehiclePartId}-${index}`}>
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-sm text-gray-500">{item.vehiclePartName}</p>
-                        <p className="font-medium text-gray-950">
-                          {item.repairTypeName}
-                        </p>
-                        <p className="mt-1 text-sm text-gray-600">{item.decisionMessage}</p>
-                        {item.partOrderRequired ? <PartOrderDraftBadge /> : null}
-                      </div>
-                      <DecisionBadge status={item.decisionStatus} />
-                    </div>
-                    <div className="flex items-center justify-between text-sm text-gray-600">
-                      <span>{item.comment?.trim() ? item.comment : "Sans commentaire"}</span>
-                      <span className="font-medium text-gray-950">
-                        {formatMoney(item.totalInternalSavingAmount)}
-                      </span>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="p-3 text-sm text-gray-600">Aucun degat signale.</div>
-              )}
-            </div>
+          <div className="space-y-2">
+            <p className="text-sm font-medium text-gray-950">Dégâts relevés</p>
+            {children}
           </div>
-
-          {preview?.alerts.length ? (
-            <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              {preview.alerts.map((alert) => (
-                <p key={alert}>{alert}</p>
-              ))}
-            </div>
-          ) : null}
 
           <div className="rounded-md bg-gray-50 p-3">
             <p className="text-xs font-medium uppercase text-gray-500">Observations</p>

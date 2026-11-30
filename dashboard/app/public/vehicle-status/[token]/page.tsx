@@ -110,7 +110,7 @@ export default function PublicVehicleStatusPage() {
             <div>
               <ReadylineBrand size="compact" />
               <div className="mt-4">
-                <p className="text-xs font-bold uppercase tracking-wide text-teal-700">Suivi des véhicules</p>
+                <p className="text-xs font-bold uppercase tracking-wide text-avis-blue">Suivi des véhicules</p>
                 <h1 className="mt-1 text-xl font-bold text-slate-950 sm:text-2xl">
                   {data ? `${data.agency.city} · ${data.agency.name}` : "Chargement..."}
                 </h1>
@@ -158,8 +158,8 @@ export default function PublicVehicleStatusPage() {
                   <button
                     className={`rounded-xl border px-2 py-2.5 text-center transition-colors ${
                       isActive
-                        ? "border-teal-700 bg-teal-700 text-white"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-teal-200 hover:bg-teal-50"
+                        ? "border-avis-blue bg-avis-blue text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-avis-blue/20 hover:bg-avis-blue-surface"
                     }`}
                     key={item.value}
                     type="button"
@@ -211,7 +211,7 @@ export default function PublicVehicleStatusPage() {
                     <PublicStatusBadge status={vehicle.publicStatus} />
                     <p
                       className={`mt-1 text-[11px] font-semibold ${
-                        vehicle.location === "AT_PROVIDER" ? "text-blue-700" : "text-slate-500"
+                        vehicle.location === "AT_PROVIDER" ? "text-avis-blue" : "text-slate-500"
                       }`}
                     >
                       {vehicle.location === "AT_PROVIDER" ? "Chez prestataire" : "Sur parc"}

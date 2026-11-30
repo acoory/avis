@@ -77,7 +77,7 @@ export function ManagerMultiSelect({
         <DropdownMenuTrigger asChild>
           <button
             aria-label="Attribuer des managers"
-            className="flex min-h-10 w-full min-w-56 items-center justify-between gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-900 shadow-sm transition hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-h-10 w-full min-w-56 items-center justify-between gap-3 rounded-md border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-900 shadow-sm transition hover:border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-avis-blue disabled:cursor-not-allowed disabled:opacity-50"
             disabled={disabled || isSaving}
             type="button"
           >
@@ -122,7 +122,7 @@ export function ManagerMultiSelect({
                 return (
                   <button
                     aria-pressed={checked}
-                    className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-teal-500"
+                    className="flex w-full items-center gap-3 rounded-md px-2.5 py-2 text-left hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-avis-blue"
                     key={manager.id}
                     type="button"
                     onClick={() => toggle(manager.id)}
@@ -130,7 +130,7 @@ export function ManagerMultiSelect({
                     <span
                       className={cn(
                         "flex h-5 w-5 shrink-0 items-center justify-center rounded border",
-                        checked ? "border-teal-700 bg-teal-700 text-white" : "border-gray-300 bg-white",
+                        checked ? "border-avis-blue bg-avis-blue text-white" : "border-gray-300 bg-white",
                       )}
                     >
                       {checked ? <Check className="h-3.5 w-3.5" /> : null}
@@ -164,7 +164,7 @@ export function ManagerMultiSelect({
                   Annuler
                 </button>
                 <button
-                  className="h-8 rounded-md bg-teal-700 px-3 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50"
+                  className="h-8 rounded-md bg-avis-blue px-3 text-xs font-medium text-white hover:bg-avis-blue-dark disabled:opacity-50"
                   disabled={isSaving}
                   type="button"
                   onClick={() => void save()}
@@ -181,14 +181,14 @@ export function ManagerMultiSelect({
         <div className="flex flex-wrap gap-1.5">
           {selectedManagers.map((manager) => (
             <span
-              className="inline-flex max-w-full items-center gap-1 rounded-full bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800"
+              className="inline-flex max-w-full items-center gap-1 rounded-full bg-avis-blue-surface px-2 py-1 text-xs font-medium text-avis-blue"
               key={manager.id}
             >
               <span className="truncate">{manager.firstName} {manager.lastName}</span>
               {!onSave ? (
                 <button
                   aria-label={`Retirer ${manager.firstName} ${manager.lastName}`}
-                  className="rounded-full p-0.5 hover:bg-teal-100"
+                  className="rounded-full p-0.5 hover:bg-avis-blue-tint"
                   type="button"
                   onClick={() => toggle(manager.id)}
                 >

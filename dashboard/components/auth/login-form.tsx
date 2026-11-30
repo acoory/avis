@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { isAxiosError } from "axios";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -21,6 +22,7 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export function LoginForm() {
   const router = useRouter();
+  const isHydrated = useAuthStore((state) => state.isHydrated);
   const setAuth = useAuthStore((state) => state.setAuth);
 
   const {
@@ -41,8 +43,12 @@ export function LoginForm() {
       setAuth(response);
       toast.success("Connexion reussie.", { duration: 1200 });
       router.replace("/dashboard");
-    } catch {
-      toast.error("Identifiants invalides ou compte inactif.");
+    } catch (error) {
+      if (isAxiosError(error) && error.response?.status === 401) {
+        toast.error("Identifiants invalides ou compte inactif.");
+      } else {
+        toast.error("Connexion au serveur impossible. Réessaie dans un instant.");
+      }
     }
   }
 
@@ -57,20 +63,20 @@ export function LoginForm() {
         <CardDescription>Accedez au dashboard operationnel.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="space-y-4" onSubmit={handleSubmit(onSubmit, onInvalid)}>
+        <form className="space-y-4" method="post" onSubmit={handleSubmit(onSubmit, onInvalid)}>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" autoComplete="email" {...register("email")} />
+            <Input id="email" type="email" autoComplete="email" disabled={!isHydrated} {...register("email")} />
             {errors.email ? <p className="text-sm text-gray-500">{errors.email.message}</p> : null}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="password">Mot de passe</Label>
-            <Input id="password" type="password" autoComplete="current-password" {...register("password")} />
+            <Input id="password" type="password" autoComplete="current-password" disabled={!isHydrated} {...register("password")} />
             {errors.password ? <p className="text-sm text-gray-500">{errors.password.message}</p> : null}
           </div>
 
-          <Button className="w-full" disabled={isSubmitting} type="submit">
+          <Button className="w-full" disabled={!isHydrated || isSubmitting} type="submit">
             {isSubmitting ? "Connexion..." : "Se connecter"}
           </Button>
         </form>

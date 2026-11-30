@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { AVIS_BLUE } from "@/lib/brand-colors";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -10,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     background_color: "#f9fafb",
-    theme_color: "#115e59",
+    theme_color: AVIS_BLUE,
     lang: "fr",
     orientation: "any",
     categories: ["business", "productivity"],

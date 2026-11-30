@@ -1,10 +1,10 @@
 "use client";
 
-import { CarFront, CheckCircle2, CheckSquare2, ChevronDown, Clock, Download, Info, Mail, Maximize2, MoreHorizontal, Package, Pencil, RefreshCw, Wrench, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { CarFront, CheckCircle2, CheckSquare2, ChevronDown, Clock, Maximize2, MoreHorizontal, Package, Pencil, RefreshCw, Wrench, X } from "lucide-react";
+import { isAxiosError } from "axios";
+import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DamagePhotoGallery } from "@/components/business/damage-photo-gallery";
-import { RepairRequestEmailDialog } from "@/components/business/repair-request-email-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
@@ -14,7 +14,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cloudinaryThumbnailUrl } from "@/lib/damage-photo";
-import { downloadVehicleCheckPdf } from "@/lib/vehicle-check-pdf";
 import { businessService } from "@/services/business.service";
 import { PartOrderStatus, RepairExecutionMode, VehicleCheck, VehicleCheckItem } from "@/types/business";
 
@@ -27,50 +26,40 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
   const items = useMemo(() => vehicleCheck.items ?? [], [vehicleCheck.items]);
   const isClosedWithoutDamage = vehicleCheck.status === "CLOSED_NO_DAMAGE";
   const isCompleted = vehicleCheck.status === "COMPLETED";
+  const isReadOnly = isClosedWithoutDamage || isCompleted;
   const isSummaryPending = vehicleCheck.status === "TO_ANALYZE" && !vehicleCheck.summaryFinalizedAt;
   const isSummaryReady = vehicleCheck.status === "SUMMARY_READY" || isClosedWithoutDamage || isCompleted || Boolean(vehicleCheck.summaryFinalizedAt);
-  const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(() => new Set(items.filter((item) => item.selectedForSummary).map((item) => item.id)));
+  const [selectedItemIds, setSelectedItemIds] = useState<Set<string>>(() => new Set(items.filter((item) => item.selectedForSummary && item.operationalStatus === "ACTIVE").map((item) => item.id)));
   const [executionModes, setExecutionModes] = useState<Record<string, RepairExecutionMode | null>>(() =>
     Object.fromEntries(items.map((item) => [item.id, item.executionMode ?? null])),
   );
   const [editingExecutionModeItemIds, setEditingExecutionModeItemIds] = useState<Set<string>>(() => new Set());
   const [isSaving, setIsSaving] = useState(false);
-  const [isPostValidationOpen, setIsPostValidationOpen] = useState(false);
-  const [finalizedVehicleCheck, setFinalizedVehicleCheck] = useState<VehicleCheck | null>(null);
-  const [isPreparingDocument, setIsPreparingDocument] = useState(false);
+  const confirmationRef = useRef<HTMLDialogElement>(null);
   const [partOrderSavingId, setPartOrderSavingId] = useState<string | null>(null);
   const [executionSavingId, setExecutionSavingId] = useState<string | null>(null);
-  const [emailDialogOpen, setEmailDialogOpen] = useState(false);
-  const finalizedWithoutDamage = finalizedVehicleCheck?.status === "CLOSED_NO_DAMAGE";
   const [photoGallery, setPhotoGallery] = useState<{
     photos: NonNullable<NonNullable<VehicleCheck["items"]>[number]["photos"]>;
     index: number;
     title: string;
   } | null>(null);
 
-  const selectedForbiddenCount = useMemo(
-    () => items.filter((item) => selectedItemIds.has(item.id) && item.operationalStatus === "ACTIVE" && item.decisionStatus === "FORBIDDEN").length,
-    [items, selectedItemIds],
-  );
-  const isSelectionChanged = useMemo(() => {
-    const savedItemIds = new Set(
-      items.filter((item) => item.selectedForSummary).map((item) => item.id),
-    );
-    const hasExecutionModeChange = items.some(
-      (item) =>
-        selectedItemIds.has(item.id) &&
-        (item.executionMode ?? null) !== (executionModes[item.id] ?? null),
-    );
-    return (
-      savedItemIds.size !== selectedItemIds.size ||
-      [...selectedItemIds].some((itemId) => !savedItemIds.has(itemId)) ||
-      hasExecutionModeChange
-    );
-  }, [executionModes, items, selectedItemIds]);
-  const selectedWithoutExecutionModeCount = useMemo(
-    () => [...selectedItemIds].filter((itemId) => !executionModes[itemId]).length,
-    [executionModes, selectedItemIds],
-  );
+  const selectedItems = items.filter((item) => selectedItemIds.has(item.id) && item.operationalStatus === "ACTIVE");
+  const blockers = [
+    {
+      items: selectedItems.filter((item) => item.decisionStatus === "FORBIDDEN"),
+      label: (count: number) => `${count} réparation${count > 1 ? "s interdites" : " interdite"} à retirer`,
+    },
+    {
+      items: selectedItems.filter((item) => item.decisionStatus !== "FORBIDDEN" && !executionModes[item.id]),
+      label: (count: number) => `${count} lieu${count > 1 ? "x" : ""} à renseigner`,
+    },
+  ].filter((blocker) => blocker.items.length > 0);
+  const savedItems = items.filter((item) => item.selectedForSummary && item.operationalStatus === "ACTIVE");
+  const isSelectionChanged = savedItems.length !== selectedItems.length ||
+    savedItems.some((item) => !selectedItemIds.has(item.id) || (item.executionMode ?? null) !== executionModes[item.id]);
+  const canSave = !isReadOnly && (isSummaryPending || isSelectionChanged);
+  const willCloseWithoutIntervention = !selectedItems.length && !vehicleCheck.publicShare?.takenInChargeAt;
 
   function toggleItem(itemId: string) {
     setSelectedItemIds((current) => {
@@ -164,81 +153,49 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
     }
   }
 
+  function focusRepair(id: string) {
+    const row = document.getElementById(`repair-item-${id}`);
+    row?.scrollIntoView({ block: "start" });
+    row?.focus({ preventScroll: true });
+  }
+
   async function saveSelection() {
     setIsSaving(true);
     try {
       const updated = await businessService.finalizeVehicleCheckSummary(
         vehicleCheck.id,
-        [...selectedItemIds].map((itemId) => ({
-          executionMode: executionModes[itemId] as RepairExecutionMode,
-          id: itemId,
+        selectedItems.map((item) => ({
+          executionMode: executionModes[item.id] as RepairExecutionMode,
+          id: item.id,
         })),
       );
       onUpdated(updated);
-      setFinalizedVehicleCheck(updated);
-      setIsPostValidationOpen(updated.status === "CLOSED_NO_DAMAGE");
-      toast.success(updated.status === "CLOSED_NO_DAMAGE" ? "Controle terminé : aucune réparation retenue." : "Selection enregistree. La synthese est prete.");
-    } catch {
-      toast.error("Impossible de finaliser la synthese.");
+      toast.success(updated.completedAt ? "Dossier clôturé." : "Synthèse enregistrée.");
+    } catch (error) {
+      const message = isAxiosError(error) && error.response?.status === 409
+        ? error.response.data?.message
+        : undefined;
+      toast.error(typeof message === "string" ? message : "Impossible de finaliser la synthèse.");
     } finally {
       setIsSaving(false);
     }
   }
 
-  async function downloadFinalizedPdf() {
-    if (!finalizedVehicleCheck) return;
-    setIsPreparingDocument(true);
-    try {
-      await downloadVehicleCheckPdf(finalizedVehicleCheck);
-      toast.success("PDF telecharge.");
-      setIsPostValidationOpen(false);
-    } catch {
-      toast.error("Impossible de generer le PDF.");
-    } finally {
-      setIsPreparingDocument(false);
-    }
-  }
-
   return (
-    <Card className="mt-5 overflow-hidden border-gray-200 shadow-none" id="summary-selection">
-      <CardHeader className="p-0">
-        <div className="flex w-full flex-col gap-3 bg-gradient-to-r from-teal-900 to-teal-800 px-5 py-2.5 text-left text-white sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/60 bg-white/10 text-white shadow-sm">
-              <CheckSquare2 className="h-4 w-4" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-white">{isClosedWithoutDamage ? "Contrôle terminé" : isCompleted ? "Synthèse finale" : "Synthèse"}</p>
-              <p className="text-xs leading-4 text-teal-50/90 sm:truncate">
-                {isClosedWithoutDamage
-                  ? "Dossier terminé. Le véhicule est resté en station."
-                  : isCompleted
-                    ? "Dossier terminé. La synthèse est conservée en lecture seule."
-                    : isSummaryPending
-                      ? "Cochez les réparations retenues et choisissez pour chacune si elle sera effectuée sur place ou chez un prestataire."
-                      : "Chaque réparation retenue indique maintenant son lieu d’intervention. Seules celles destinées au prestataire lui seront transmises."}
-              </p>
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 self-start sm:self-center">
-            <span
-              className={[
-                "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-semibold",
-                isSummaryPending
-                  ? "border-amber-200/40 bg-amber-400/20 text-amber-50"
-                  : "border-white/20 bg-white/10 text-white",
-              ].join(" ")}
-            >
-              {isSummaryReady ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}
-              {isClosedWithoutDamage ? "Terminé" : isCompleted ? "Terminé" : isSummaryPending ? "À réaliser" : isSummaryReady ? "Prête" : "En attente"}
-            </span>
-            <span className="inline-flex items-center rounded-md bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/10">
-              {selectedItemIds.size}/{items.length} retenue{selectedItemIds.size > 1 ? "s" : ""}
-            </span>
-          </div>
-        </div>
+    <Card className="scroll-mt-20 border-gray-200 shadow-none md:scroll-mt-36" id="summary-selection">
+      <CardHeader className="border-b border-gray-100 p-4 sm:px-5">
+        <h2 className="text-lg font-semibold text-gray-950">
+          {isSummaryPending ? "Synthèse à préparer" : isReadOnly ? "Dégâts relevés" : "Synthèse des réparations"}
+        </h2>
+        <p className="text-sm text-gray-600">
+          {isSummaryPending
+            ? items.length
+              ? `Contrôle terrain terminé · ${items.length} dégât${items.length > 1 ? "s relevés" : " relevé"}`
+              : "Contrôle terrain terminé · Aucun dégât relevé"
+            : `${savedItems.length} réparation${savedItems.length > 1 ? "s retenues" : " retenue"} sur ${items.length}`}
+        </p>
       </CardHeader>
-      <CardContent className="space-y-0 p-0">
+      <CardContent className={canSave ? "p-0 pb-32 md:pb-0" : "p-0"}>
         {items.length ? (
           <div className="relative divide-y divide-gray-200">
             <span
@@ -246,11 +203,16 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
               className="pointer-events-none absolute bottom-6 left-9 top-6 z-10 border-l border-dashed border-gray-300"
             />
             {items.map((item) => {
-              const checked = selectedItemIds.has(item.id);
+              const isActive = item.operationalStatus === "ACTIVE";
+              const checked = isActive && selectedItemIds.has(item.id);
+              const isAtProvider = Boolean(vehicleCheck.publicShare?.takenInChargeAt);
+              const isProviderAssignment =
+                item.selectedForSummary && item.executionMode === "EXTERNAL_PROVIDER";
+              const canEditAssignment = !isReadOnly && isActive && !(isAtProvider && isProviderAssignment);
               const executionMode = executionModes[item.id];
               const isEditingExecutionMode = editingExecutionModeItemIds.has(item.id);
               const showsOnSiteStatus = checked && executionMode === "ON_SITE" && isSummaryReady;
-              const showsPartOrderStatus = item.partOrderRequired && item.operationalStatus === "ACTIVE";
+              const showsPartOrderStatus = checked && isSummaryReady && item.partOrderRequired && isActive;
               const isPartOrderPending = showsPartOrderStatus && item.partOrderStatus !== "ORDERED";
               const isPartOrdered = showsPartOrderStatus && item.partOrderStatus === "ORDERED";
               const isOnSitePending = showsOnSiteStatus && !item.executionCompletedAt;
@@ -259,14 +221,16 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
               return (
                 <div
                   className={[
-                    "relative flex items-start gap-2.5 px-5 py-2 transition-colors lg:items-center",
+                    "relative flex scroll-mt-20 items-start gap-2.5 px-4 py-3 transition-colors sm:px-5 md:scroll-mt-36 2xl:items-center",
                     checked
                       ? showsPartOrderStatus && item.partOrderStatus === "TO_ORDER"
                         ? "bg-orange-50/20"
                         : "bg-white"
                       : "bg-gray-50/40 hover:bg-gray-50",
                   ].join(" ")}
+                  id={`repair-item-${item.id}`}
                   key={item.id}
+                  tabIndex={-1}
                 >
                   <span
                     className={[
@@ -274,15 +238,15 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                       checked
                         ? showsPartOrderStatus && item.partOrderStatus === "TO_ORDER"
                           ? "bg-orange-50 text-orange-700"
-                          : "bg-teal-50 text-teal-700"
+                          : "bg-avis-blue-surface text-avis-blue"
                         : "bg-gray-100 text-gray-500",
                     ].join(" ")}
                   >
                     <input
                       aria-label={`Retenir ${item.vehiclePart.name}`}
                       checked={checked}
-                      className="h-4 w-4 shrink-0 accent-teal-700"
-                      disabled={isCompleted}
+                      className="h-5 w-5 shrink-0 accent-avis-blue"
+                      disabled={!canEditAssignment}
                       type="checkbox"
                       onChange={() => toggleItem(item.id)}
                     />
@@ -318,28 +282,31 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                       </span>
                     </button>
                   ) : null}
-                  <div className="min-w-0 flex-1 lg:grid lg:grid-cols-[minmax(190px,.9fr)_minmax(170px,.65fr)_minmax(280px,1fr)] lg:items-center lg:gap-4 2xl:grid-cols-[minmax(220px,.8fr)_minmax(190px,.6fr)_minmax(360px,1fr)] 2xl:gap-5">
+                  <div className="min-w-0 flex-1 2xl:grid 2xl:grid-cols-[minmax(0,.9fr)_minmax(0,1fr)_minmax(0,1fr)] 2xl:items-center 2xl:gap-4">
                     <div className="min-w-0">
                       <p className="text-[13px] font-semibold leading-5 text-gray-950">{item.vehiclePart.name}</p>
                       <p className="text-xs leading-4 text-gray-500">
-                        {item.repairType.name} · Quantité {item.quantity}
+                        {item.repairType.name}
                       </p>
                       {item.comment?.trim() ? <p className="mt-1 text-xs text-gray-500">{item.comment}</p> : null}
-                      {item.decisionStatus === "FORBIDDEN" ? (
+                      {!isActive ? (
+                        <p className="mt-1 text-xs font-medium text-gray-600">{item.operationalStatus === "IMPOSSIBLE" ? "Réparation impossible" : "Réparation annulée"}</p>
+                      ) : null}
+                      {isActive && item.decisionStatus === "FORBIDDEN" ? (
                         <p className="mt-1 text-xs font-medium text-red-700">Réparation interdite : elle doit être décochée pour finaliser.</p>
                       ) : null}
                     </div>
 
                     {checked ? (
-                      <div className="mt-3 min-w-0 lg:mt-0">
+                      <div className="mt-3 min-w-0 xl:mt-0">
                         <p className="mb-1 text-[11px] font-medium leading-4 text-gray-500">Intervention</p>
                         {!executionMode || isEditingExecutionMode ? (
                           <>
                             <div className="flex flex-wrap gap-2" role="group" aria-label={`Lieu de l'intervention pour ${item.vehiclePart.name}`}>
                               <Button
                                 aria-pressed={executionMode === "ON_SITE"}
-                                className={`h-8 px-2.5 text-xs ${executionMode === "ON_SITE" ? "border-teal-700 bg-teal-700 text-white hover:bg-teal-800" : ""}`}
-                                disabled={isCompleted}
+                                className={`min-h-10 px-2.5 text-xs ${executionMode === "ON_SITE" ? "border-avis-blue bg-avis-blue text-white hover:bg-avis-blue-dark" : ""}`}
+                                disabled={!canEditAssignment}
                                 size="sm"
                                 type="button"
                                 variant="outline"
@@ -350,8 +317,8 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                               </Button>
                               <Button
                                 aria-pressed={executionMode === "EXTERNAL_PROVIDER"}
-                                className={`h-8 px-2.5 text-xs ${executionMode === "EXTERNAL_PROVIDER" ? "border-teal-700 bg-teal-700 text-white hover:bg-teal-800" : ""}`}
-                                disabled={isCompleted}
+                                className={`min-h-10 px-2.5 text-xs ${executionMode === "EXTERNAL_PROVIDER" ? "border-avis-blue bg-avis-blue text-white hover:bg-avis-blue-dark" : ""}`}
+                                disabled={!canEditAssignment || isAtProvider}
                                 size="sm"
                                 type="button"
                                 variant="outline"
@@ -367,11 +334,11 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                           </>
                         ) : (
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800 ring-1 ring-teal-100">
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-avis-blue-surface px-2 py-1 text-xs font-medium text-avis-blue ring-1 ring-avis-blue/12">
                               {executionMode === "ON_SITE" ? <Wrench className="h-3.5 w-3.5" /> : <CarFront className="h-3.5 w-3.5" />}
                               {executionMode === "ON_SITE" ? "Sur place" : "Chez un prestataire"}
                             </span>
-                            {!isCompleted ? (
+                            {canEditAssignment ? (
                               <Button
                                 aria-label={`Modifier le lieu d'intervention de ${item.vehiclePart.name}`}
                                 className="h-7 w-7 p-0 text-gray-500"
@@ -389,7 +356,7 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                       </div>
                     ) : <div />}
 
-                    <div className="mt-3 min-w-0 lg:mt-0">
+                    <div className="mt-3 min-w-0 xl:mt-0">
                       {showsOnSiteStatus || showsPartOrderStatus ? (
                         <>
                           <p className="mb-1 text-[11px] font-medium leading-4 text-gray-500">État</p>
@@ -420,7 +387,7 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                                     : "Pièce commandée"}
                             </span>
 
-                            {!isCompleted && isPartOrderPending ? (
+                            {!isReadOnly && isPartOrderPending ? (
                               <Button
                                 className="h-8 px-2.5 text-xs"
                                 disabled={partOrderSavingId === item.id}
@@ -437,7 +404,7 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                               </Button>
                             ) : null}
 
-                            {!isCompleted && !isPartOrderPending && isOnSitePending ? (
+                            {!isReadOnly && !isPartOrderPending && isOnSitePending ? (
                               <Button
                                 className="h-8 px-2.5 text-xs"
                                 disabled={executionSavingId === item.id || isSelectionChanged}
@@ -450,7 +417,7 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
                               </Button>
                             ) : null}
 
-                            {!isCompleted && (isPartOrdered || isOnSiteCompleted) ? (
+                            {!isReadOnly && (isPartOrdered || isOnSiteCompleted) ? (
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <Button
@@ -501,31 +468,36 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
         ) : (
           <p className="m-4 rounded-md border border-gray-200 bg-gray-50 p-4 text-sm text-gray-600">
             {isClosedWithoutDamage
-              ? "Aucune réparation retenue. Le prestataire et la recuperation ne sont pas applicables."
-              : "Aucun dommage n'a ete reference. Valide pour terminer directement le controle."}
+              ? "Aucun dégât relevé lors du contrôle."
+              : "Aucun dégât relevé. Tu peux clôturer le dossier."}
           </p>
         )}
 
-        <div className="flex flex-col gap-3 border-t border-gray-200 bg-gray-50/70 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 items-start gap-3">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />
-            <p className="text-sm leading-5 text-gray-600">
-              {isClosedWithoutDamage
-                ? "Le véhicule reste en station et le dossier est terminé."
-                : isCompleted
-                  ? "Le véhicule a été récupéré. Le dossier ne peut plus être modifié."
-                  : items.length
-                    ? "Les réparations décochées restent enregistrées. Le prestataire ne recevra que les réparations qui lui sont attribuées."
-                    : "Aucune demande prestataire ni récupération ne sera créée."}
-            </p>
-          </div>
-          {!isClosedWithoutDamage && !isCompleted && (isSummaryPending || isSelectionChanged) ? (
-            <Button className="w-full sm:w-auto" disabled={isSaving || selectedForbiddenCount > 0 || selectedWithoutExecutionModeCount > 0} size="sm" type="button" onClick={saveSelection}>
+        {canSave ? (
+          <div className="fixed inset-x-0 bottom-0 z-40 flex flex-col gap-2 border-t border-gray-200 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-3px_16px_rgba(0,0,0,0.06)] md:sticky md:bottom-0 md:z-10 md:flex-row md:items-center md:justify-between md:px-5">
+            {blockers.length ? (
+              <div aria-live="polite" className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-amber-900">
+                {blockers.map((blocker) => (
+                  <button className="text-left font-medium underline underline-offset-2" key={blocker.items[0].id} type="button" onClick={() => focusRepair(blocker.items[0].id)}>
+                    {blocker.label(blocker.items.length)}
+                  </button>
+                ))}
+              </div>
+            ) : <span />}
+            <Button className="min-h-11 w-full md:w-auto" disabled={isSaving || blockers.length > 0} type="button" onClick={() => {
+              if (willCloseWithoutIntervention && items.length) {
+                confirmationRef.current?.showModal();
+              } else {
+                void saveSelection();
+              }
+            }}>
               {isSaving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <CheckSquare2 className="h-4 w-4" />}
-              {!items.length ? "Valider et terminer" : vehicleCheck.status === "SUMMARY_READY" ? "Enregistrer la selection" : "Valider la synthese"}
+              {isSaving ? "Enregistrement…" : willCloseWithoutIntervention
+                ? items.length ? "Clôturer sans intervention" : "Clôturer sans dégât"
+                : isSummaryPending ? "Valider la synthèse" : "Enregistrer la sélection"}
             </Button>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </CardContent>
       {photoGallery?.photos.length ? (
         <DamagePhotoGallery
@@ -536,61 +508,17 @@ export function VehicleCheckSummarySelection({ vehicleCheck, onUpdated }: Vehicl
           onIndexChange={(index) => setPhotoGallery((current) => (current ? { ...current, index } : current))}
         />
       ) : null}
-      {isPostValidationOpen && finalizedVehicleCheck ? (
-        <div
-          className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={finalizedWithoutDamage ? "Controle termine" : "Synthese prete"}
-          onClick={() => setIsPostValidationOpen(false)}
-        >
-          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-semibold text-gray-950">{finalizedWithoutDamage ? "Controle termine" : "Synthese prete"}</h2>
-                <p className="mt-1 text-sm text-gray-600">
-                  {finalizedWithoutDamage
-                    ? "Aucune réparation retenue. Le vehicule reste en station et aucune autre etape n'est requise."
-                    : "Que souhaites-tu faire maintenant ?"}
-                </p>
-              </div>
-              <button
-                aria-label="Fermer"
-                className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100"
-                type="button"
-                onClick={() => setIsPostValidationOpen(false)}
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className={["mt-5 grid gap-2", finalizedWithoutDamage ? "" : "sm:grid-cols-2"].join(" ")}>
-              <Button disabled={isPreparingDocument} type="button" variant="outline" onClick={downloadFinalizedPdf}>
-                <Download className="h-4 w-4" />
-                Telecharger le PDF
-              </Button>
-              {!finalizedWithoutDamage ? (
-                <Button
-                  disabled={isPreparingDocument}
-                  type="button"
-                  onClick={() => {
-                    setIsPostValidationOpen(false);
-                    setEmailDialogOpen(true);
-                  }}
-                >
-                  <Mail className="h-4 w-4" />
-                  Envoyer par email
-                </Button>
-              ) : null}
-            </div>
-            <Button className="mt-2 w-full" disabled={isPreparingDocument} type="button" variant="ghost" onClick={() => setIsPostValidationOpen(false)}>
-              {finalizedWithoutDamage ? "Fermer" : "Plus tard"}
-            </Button>
-          </div>
+      <dialog aria-labelledby="close-without-intervention-title" className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white p-5 text-gray-950 shadow-xl backdrop:bg-black/50" ref={confirmationRef}>
+        <h2 className="text-lg font-semibold" id="close-without-intervention-title">Clôturer sans intervention ?</h2>
+        <p className="mt-2 text-sm text-gray-600">Les dégâts et les photos resteront enregistrés. Aucune réparation ne sera retenue.</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <Button type="button" variant="outline" onClick={() => confirmationRef.current?.close()}>Revenir à la synthèse</Button>
+          <Button type="button" onClick={() => {
+            confirmationRef.current?.close();
+            void saveSelection();
+          }}>Confirmer la clôture</Button>
         </div>
-      ) : null}
-      {finalizedVehicleCheck?.status === "SUMMARY_READY" ? (
-        <RepairRequestEmailDialog open={emailDialogOpen} vehicleCheck={finalizedVehicleCheck} onOpenChange={setEmailDialogOpen} />
-      ) : null}
+      </dialog>
     </Card>
   );
 }
@@ -637,7 +565,7 @@ export function VehicleCheckTimingSummary({ vehicleCheck }: { vehicleCheck: Vehi
     <details className="group border-t border-gray-200 bg-white">
       <summary className="flex cursor-pointer list-none flex-col gap-2 px-5 py-3 transition-colors hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gray-500 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-teal-700 shadow-sm ring-1 ring-gray-200">
+          <span className="flex h-8 w-8 items-center justify-center rounded-md bg-white text-avis-blue shadow-sm ring-1 ring-gray-200">
             <Clock className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -750,7 +678,7 @@ function ProviderTimingCard({
         recoveredAt
           ? "border-emerald-200"
           : depositAt
-            ? "border-blue-200"
+            ? "border-avis-blue/20"
             : "border-amber-200",
       ].join(" ")}
     >
@@ -759,7 +687,7 @@ function ProviderTimingCard({
         <span
           className={[
             "mt-0.5 h-2 w-2 shrink-0 rounded-full",
-            recoveredAt ? "bg-emerald-500" : depositAt ? "bg-blue-500" : "bg-amber-400",
+            recoveredAt ? "bg-emerald-500" : depositAt ? "bg-avis-blue" : "bg-amber-400",
           ].join(" ")}
         />
       </div>

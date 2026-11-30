@@ -430,7 +430,7 @@ export default function UsersPage() {
         </CardContent>
       </Card>
       {editingUser ? (
-        <Card className="mb-4 border-teal-200">
+        <Card className="mb-4 border-avis-blue/20">
           <CardHeader>
             <CardTitle>
               Modifier {editingUser.firstName} {editingUser.lastName}

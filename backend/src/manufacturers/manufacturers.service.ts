@@ -12,6 +12,13 @@ import { UpdateManufacturerDto } from './dto/update-manufacturer.dto';
 export class ManufacturersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  findOptions() {
+    return this.prisma.manufacturer.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' },
+    });
+  }
+
   findAll() {
     return this.prisma.manufacturer.findMany({
       include: {

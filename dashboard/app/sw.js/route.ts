@@ -1,3 +1,5 @@
+import { AVIS_BLUE, AVIS_BLUE_TINT } from "@/lib/brand-colors";
+
 const appVersion = process.env.NEXT_PUBLIC_APP_VERSION ?? "development";
 
 export const dynamic = "force-dynamic";
@@ -64,7 +66,7 @@ self.addEventListener("fetch", (event) => {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#115e59" />
+    <meta name="theme-color" content="${AVIS_BLUE}" />
     <title>Readyline — Hors connexion</title>
     <style>
       * { box-sizing: border-box; }
@@ -91,9 +93,9 @@ self.addEventListener("fetch", (event) => {
       }
       .icon {
         align-items: center;
-        background: #ccfbf1;
+        background: ${AVIS_BLUE_TINT};
         border-radius: 999px;
-        color: #115e59;
+        color: ${AVIS_BLUE};
         display: inline-flex;
         font-size: 28px;
         height: 64px;
@@ -103,7 +105,7 @@ self.addEventListener("fetch", (event) => {
       h1 { font-size: 20px; margin: 20px 0 8px; }
       p { color: #6b7280; font-size: 14px; line-height: 1.5; margin: 0; }
       button {
-        background: #0f766e;
+        background: ${AVIS_BLUE};
         border: 0;
         border-radius: 8px;
         color: white;

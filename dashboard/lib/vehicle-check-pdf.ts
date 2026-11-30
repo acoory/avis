@@ -1,3 +1,4 @@
+import { AVIS_BLUE } from "@/lib/brand-colors";
 import { formatDate, formatLicensePlate, formatMoney } from "@/lib/format";
 import { VehicleCheck } from "@/types/business";
 
@@ -52,7 +53,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
 
   function addWrappedText(
     text: string,
-    options: { fontSize?: number; color?: [number, number, number]; indent?: number } = {},
+    options: { fontSize?: number; color?: string; indent?: number } = {},
   ) {
     const fontSize = options.fontSize ?? 10;
     const indent = options.indent ?? 0;
@@ -60,7 +61,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
     const lineHeight = fontSize * 0.42;
     ensureSpace(lines.length * lineHeight + 2);
     document.setFontSize(fontSize);
-    document.setTextColor(...(options.color ?? [31, 41, 55]));
+    document.setTextColor(options.color ?? "#1f2937");
     document.text(lines, margin + indent, y);
     y += lines.length * lineHeight + 2;
   }
@@ -97,7 +98,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
   y += 7;
 
   document.setFontSize(13);
-  document.setTextColor(13, 116, 110);
+  document.setTextColor(AVIS_BLUE);
   document.text(vehicleCheck.checkNumber, margin, y);
   y += 5;
 
@@ -108,7 +109,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
       vehicleCheck.licensePlateCountry,
       vehicleCheck.licensePlateRaw,
     )} | ${vehicleCheck.manufacturer?.name ?? "-"} | ${formatDate(vehicleCheck.checkDate)}`,
-    { color: [75, 85, 99] },
+    { color: "#4b5563" },
   );
 
   document.setDrawColor(209, 213, 219);
@@ -155,7 +156,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
 
   addSectionTitle("Reparations a chiffrer");
   if (!summaryItems.length) {
-    addWrappedText("Aucune reparation selectionnee pour ce vehicule.", { color: [6, 95, 70] });
+    addWrappedText("Aucune reparation selectionnee pour ce vehicule.", { color: "#065f46" });
   } else {
     summaryItems.forEach((item, index) => {
       const detailLines = [
@@ -189,7 +190,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
       document.setFont("helvetica", "normal");
       addWrappedText(
         `Decision : ${decisionLabels[item.decisionStatus]} | Statut : ${operationalStatusLabels[item.operationalStatus]}`,
-        { fontSize: 9, indent: 3, color: [13, 116, 110] },
+        { fontSize: 9, indent: 3, color: AVIS_BLUE },
       );
       detailLines.forEach((line) => addWrappedText(line, { fontSize: 9, indent: 3 }));
       y += 3;

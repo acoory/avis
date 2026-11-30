@@ -8,11 +8,19 @@ const packageMetadata = JSON.parse(readFileSync(new URL("./package.json", import
 const packageVersion = packageMetadata.version ?? "0.1.0";
 const appDisplayVersion = process.env.APP_DISPLAY_VERSION ?? packageVersion;
 const appVersion = process.env.APP_VERSION ?? `${appDisplayVersion}-${buildDateIso}`;
+const localApiProxyUrl =
+  process.env.NODE_ENV === "development" ? process.env.LOCAL_API_PROXY_URL : undefined;
+const localDevHost = process.env.LOCAL_DEV_HOST;
 
 const nextConfig: NextConfig = {
   /* config options here */
   output: "standalone",
-  allowedDevOrigins: ["192.168.1.69", "192.168.1.169", "192.168.1.94"],
+  allowedDevOrigins: [
+    "192.168.1.69",
+    "192.168.1.169",
+    "192.168.1.94",
+    ...(localDevHost ? [localDevHost] : []),
+  ],
   env: {
     NEXT_PUBLIC_APP_VERSION: appVersion,
     NEXT_PUBLIC_APP_DISPLAY_VERSION: appDisplayVersion,
@@ -63,7 +71,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async rewrites() {
-    return [
+    const rewrites = [
       {
         source: "/cloudinary/:path*",
         destination: "https://res.cloudinary.com/:path*",
@@ -73,6 +81,15 @@ const nextConfig: NextConfig = {
         destination: "https://res.cloudinary.com/:path*",
       },
     ];
+
+    if (localApiProxyUrl) {
+      rewrites.push({
+        source: "/backend-api/:path*",
+        destination: `${localApiProxyUrl}/:path*`,
+      });
+    }
+
+    return rewrites;
   },
 };
 

@@ -6,10 +6,20 @@
   --muted: #f3f4f6;
   --muted-foreground: #6b7280;
   --border: #e5e7eb;
-  --primary: #0f766e;
+  --primary: var(--color-avis-blue);
   --primary-foreground: #ffffff;
   --popover: #ffffff;
   --popover-foreground: #111827;
+}
+
+@theme static {
+  --color-avis-blue: #003580;
+  --color-avis-blue-dark: #00265E;
+  --color-avis-blue-light: #A7C8FA;
+  --color-avis-blue-surface: #F2F6FC;
+  --color-avis-blue-tint: #E5EDF8;
+  --color-avis-red: #D4002A;
+  --color-avis-red-surface: #FFF1F3;
 }
 
 @theme inline {

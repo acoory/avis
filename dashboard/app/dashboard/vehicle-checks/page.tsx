@@ -196,7 +196,7 @@ function VehicleChecksStats({ stats }: { stats: VehicleCheckListStats }) {
       description: "En reparation",
       icon: Wrench,
       title: "Chez carrossier",
-      tone: "emerald",
+      tone: "blue",
       value: formatInteger(stats.takenInChargeCount),
     },
     {
@@ -210,7 +210,7 @@ function VehicleChecksStats({ stats }: { stats: VehicleCheckListStats }) {
       description: "Dossiers reellement termines",
       icon: CheckCircle2,
       title: "Termines",
-      tone: "teal",
+      tone: "emerald",
       value: formatInteger(stats.completedCount),
     },
     {
@@ -237,14 +237,13 @@ function VehicleChecksStats({ stats }: { stats: VehicleCheckListStats }) {
   );
 }
 
-type StatTone = "amber" | "blue" | "emerald" | "slate" | "teal";
+type StatTone = "amber" | "blue" | "emerald" | "slate";
 
 const statToneStyles: Record<StatTone, string> = {
   amber: "bg-amber-50 text-amber-600 ring-amber-100",
-  blue: "bg-blue-50 text-blue-600 ring-blue-100",
+  blue: "bg-avis-blue-surface text-avis-blue ring-avis-blue/12",
   emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
   slate: "bg-slate-100 text-slate-600 ring-slate-200",
-  teal: "bg-teal-50 text-teal-600 ring-teal-100",
 };
 
 function StatCard({ description, icon: Icon, title, tone, value }: { description: string; icon: LucideIcon; title: string; tone: StatTone; value: string }) {

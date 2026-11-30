@@ -1,3 +1,4 @@
+import { AVIS_BLUE, AVIS_BLUE_BORDER, AVIS_BLUE_SURFACE } from '../common/brand-colors';
 import { randomBytes } from 'node:crypto';
 import { CreateCommercialPhotoDto } from './dto/create-commercial-photo.dto';
 import { UpdateCommercialDetailsDto } from './dto/update-commercial-details.dto';
@@ -1304,7 +1305,7 @@ export class RiskVehiclesService {
           `<p><strong>${this.escapeHtml(actorName)}</strong> a répondu dans le dossier Risk.</p>`,
           response.body
             ? [
-                '<div style="margin:16px 0;padding:14px;border-left:4px solid #0f766e;border-radius:6px;background:#f8fafc">',
+                `<div style="margin:16px 0;padding:14px;border-left:4px solid ${AVIS_BLUE};border-radius:6px;background:#f8fafc">`,
                 `<p style="margin:0 0 6px;font-size:13px;font-weight:700;color:#475569">Commentaire de ${this.escapeHtml(actorName)}</p>`,
                 `<p style="margin:0;white-space:pre-wrap">${this.escapeHtml(response.body)}</p>`,
                 '</div>',
@@ -1317,7 +1318,7 @@ export class RiskVehiclesService {
                 '<ul style="margin:0;padding-left:20px">',
                 ...response.attachments.map(
                   (attachment) =>
-                    `<li style="margin:4px 0"><a href="${this.escapeHtml(attachment.secureUrl)}" style="color:#0f766e">${this.escapeHtml(attachment.originalName)}</a></li>`,
+                    `<li style="margin:4px 0"><a href="${this.escapeHtml(attachment.secureUrl)}" style="color:${AVIS_BLUE}">${this.escapeHtml(attachment.originalName)}</a></li>`,
                 ),
                 '</ul>',
                 '</div>',
@@ -1329,14 +1330,14 @@ export class RiskVehiclesService {
       '<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.5;max-width:600px;margin:auto;padding:24px">',
       `<p>Bonjour ${this.escapeHtml(recipientName)},</p>`,
       responseHtml,
-      '<div style="margin:16px 0;padding:14px;border:1px solid #99f6e4;border-radius:8px;background:#f0fdfa">',
+      `<div style="margin:16px 0;padding:14px;border:1px solid ${AVIS_BLUE_BORDER};border-radius:8px;background:${AVIS_BLUE_SURFACE}">`,
       `<p style="margin:0;font-size:18px;font-weight:700">${this.escapeHtml(plate)}${vehicleLabel ? ` · ${this.escapeHtml(vehicleLabel)}` : ''}</p>`,
       `<p style="margin:4px 0 0;color:#64748b">Dossier ${this.escapeHtml(vehicle.riskNumber)}</p>`,
       '</div>',
-      `<p><a href="${this.escapeHtml(url)}" style="display:inline-block;background:#0f766e;color:white;text-decoration:none;padding:10px 14px;border-radius:6px">Ouvrir le dossier</a></p>`,
+      `<p><a href="${this.escapeHtml(url)}" style="display:inline-block;background:${AVIS_BLUE};color:white;text-decoration:none;padding:10px 14px;border-radius:6px">Ouvrir le dossier</a></p>`,
       ...(galleryUrl
         ? [
-            `<p><a href="${this.escapeHtml(galleryUrl)}" style="display:inline-block;background:#0f766e;color:white;text-decoration:none;padding:10px 14px;border-radius:6px">Voir les photos commerciales</a></p>`,
+            `<p><a href="${this.escapeHtml(galleryUrl)}" style="display:inline-block;background:${AVIS_BLUE};color:white;text-decoration:none;padding:10px 14px;border-radius:6px">Voir les photos commerciales</a></p>`,
           ]
         : []),
       '</div>',

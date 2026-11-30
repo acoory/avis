@@ -117,7 +117,7 @@ export function PhotoCarousel({
             className={cn(
               "flex h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold",
               zoom > 1
-                ? "bg-teal-600 hover:bg-teal-500"
+                ? "bg-avis-blue hover:bg-avis-blue-dark"
                 : "bg-white/10 hover:bg-white/20",
             )}
             type="button"
@@ -216,7 +216,7 @@ export function PhotoCarousel({
             className={cn(
               "h-14 w-20 shrink-0 overflow-hidden rounded-md border-2 bg-slate-900",
               index === currentIndex
-                ? "border-teal-400"
+                ? "border-avis-blue-light"
                 : "border-transparent opacity-60 hover:opacity-100",
             )}
             key={item.id}
@@ -290,7 +290,7 @@ function CurrentPhoto({
           role="status"
           className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3"
         >
-          <LoaderCircle className="h-8 w-8 animate-spin text-teal-400" />
+          <LoaderCircle className="h-8 w-8 animate-spin text-avis-blue-light" />
           <p className="text-sm">Chargement de la photo…</p>
         </div>
       )}

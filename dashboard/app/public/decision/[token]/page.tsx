@@ -197,7 +197,7 @@ export default function PublicDecisionRequestPage() {
           <div className="flex w-full flex-col gap-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-wide text-teal-700">
+              <p className="text-xs font-bold uppercase tracking-wide text-avis-blue">
                 Aide a la decision
               </p>
               <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -242,11 +242,11 @@ export default function PublicDecisionRequestPage() {
           </div>
 
           {share.requestComment?.trim() ? (
-            <div className="flex flex-col gap-1 rounded-md border border-teal-100 bg-teal-50 px-3 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">
-              <p className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-teal-700">
+            <div className="flex flex-col gap-1 rounded-md border border-avis-blue/12 bg-avis-blue-surface px-3 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">
+              <p className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-avis-blue">
                 Commentaire transmis
               </p>
-              <p className="whitespace-pre-wrap text-sm text-teal-950">
+              <p className="whitespace-pre-wrap text-sm text-avis-blue-dark">
                 {share.requestComment}
               </p>
             </div>
@@ -351,10 +351,10 @@ function PublicAccessGate({
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <section className="w-full max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+        <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-avis-blue-surface text-avis-blue">
           <ShieldCheck className="h-5 w-5" />
         </div>
-        <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-teal-700">
+        <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-avis-blue">
           Acces securise
         </p>
         <h1 className="mt-1 text-xl font-semibold text-slate-950">
@@ -375,7 +375,7 @@ function PublicAccessGate({
               <input
                 autoComplete="one-time-code"
                 autoFocus
-                className="h-11 w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 font-mono text-base font-semibold uppercase tracking-[0.18em] text-slate-950 outline-none transition placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal focus:border-teal-500 focus:ring-2 focus:ring-teal-100"
+                className="h-11 w-full rounded-md border border-slate-200 bg-white pl-10 pr-3 font-mono text-base font-semibold uppercase tracking-[0.18em] text-slate-950 outline-none transition placeholder:font-sans placeholder:text-sm placeholder:font-normal placeholder:tracking-normal focus:border-avis-blue focus:ring-2 focus:ring-avis-blue/12"
                 inputMode="text"
                 maxLength={9}
                 placeholder="XXXX-XXXX"
@@ -387,7 +387,7 @@ function PublicAccessGate({
             </span>
           </label>
           <button
-            className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-4 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-md bg-avis-blue px-4 text-sm font-semibold text-white transition hover:bg-avis-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
             disabled={
               isVerifying || code.replace(/[^A-Z2-9]/g, "").length !== 8
             }
@@ -411,7 +411,7 @@ function PublicAccessGate({
                 <strong>{access.maskedEmail}</strong>.
               </p>
               <button
-                className="mt-2 text-xs font-semibold text-teal-700 hover:text-teal-800 hover:underline"
+                className="mt-2 text-xs font-semibold text-avis-blue hover:underline"
                 disabled={isSendingCode}
                 type="button"
                 onClick={onSendCode}

@@ -17,7 +17,7 @@ export function StatCard({ title, value, description, icon: Icon }: StatCardProp
           <p className="mt-2 text-2xl font-semibold text-gray-950">{value}</p>
           <p className="mt-1 text-xs text-gray-500">{description}</p>
         </div>
-        <div className="flex h-11 w-11 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+        <div className="flex h-11 w-11 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
           <Icon className="h-5 w-5" />
         </div>
       </CardContent>

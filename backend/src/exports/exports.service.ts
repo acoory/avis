@@ -1,3 +1,4 @@
+import { AVIS_BLUE_ARGB } from '../common/brand-colors';
 import { Injectable } from '@nestjs/common';
 import { Decimal } from '@prisma/client/runtime/client';
 import ExcelJS from 'exceljs';
@@ -477,7 +478,7 @@ export class ExportsService {
     row.fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FF0F766E' },
+      fgColor: { argb: AVIS_BLUE_ARGB },
     };
     row.alignment = {
       horizontal: 'center',

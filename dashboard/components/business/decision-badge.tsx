@@ -1,3 +1,4 @@
+import { vehicleCheckClosureLabel } from "@/lib/vehicle-check-workflow";
 import { Badge } from "@/components/ui/badge";
 import { RepairDecisionStatus, VehicleCheck, VehicleCheckStatus } from "@/types/business";
 
@@ -43,11 +44,9 @@ export function VehicleCheckStatusBadge({
   status,
   workflowStage = false,
 }: VehicleCheckStatusBadgeProps) {
-  if (
-    status === "CLOSED_NO_DAMAGE" ||
-    status === "COMPLETED"
-  ) {
-    return <Badge className="bg-blue-50 text-blue-700">Terminé</Badge>;
+  const closure = vehicleCheckClosureLabel({ status, items, publicShare });
+  if (closure) {
+    return <Badge className="bg-avis-blue-surface text-avis-blue">{closure}</Badge>;
   }
 
   if (workflowStage && status === "SUMMARY_READY") {
@@ -71,7 +70,7 @@ export function VehicleCheckStatusBadge({
           ) : null}
           {externalItems.length ? (
             publicShare?.vehicleRecoveredAt ? (
-              <Badge className="bg-blue-50 text-blue-700">Récupéré</Badge>
+              <Badge className="bg-avis-blue-surface text-avis-blue">Récupéré</Badge>
             ) : publicShare?.takenInChargeAt ? (
               <Badge variant="success">Chez prestataire</Badge>
             ) : (

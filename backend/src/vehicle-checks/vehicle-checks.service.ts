@@ -1,3 +1,4 @@
+import { AVIS_BLUE, AVIS_BLUE_DARK, AVIS_BLUE_SURFACE } from '../common/brand-colors';
 import {
   BadRequestException,
   ConflictException,
@@ -30,6 +31,7 @@ import { MailService } from '../mail/mail.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RepairDecisionService } from '../repair-decisions/repair-decision.service';
 import { CloudinaryService } from '../damage-photos/cloudinary.service';
+import { MAX_DAMAGE_PHOTOS_PER_ZONE } from '../damage-photos/damage-photo-limits';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PublicAccessCodeService } from '../public-access/public-access-code.service';
 import { CheckVehicleCheckDuplicateDto } from './dto/check-vehicle-check-duplicate.dto';
@@ -533,6 +535,45 @@ export class VehicleChecksService {
     return vehicleCheck;
   }
 
+  async findEditData(id: string, user: CurrentUserPayload) {
+    const vehicleCheck = await this.prisma.vehicleCheck.findFirst({
+      where: { id, ...this.scopeWhere(user) },
+      select: {
+        id: true,
+        checkNumber: true,
+        updatedAt: true,
+        status: true,
+        agencyId: true,
+        manufacturerId: true,
+        licensePlate: true,
+        licensePlateRaw: true,
+        licensePlateCountry: true,
+        licensePlateRecognitionConfidence: true,
+        checkDate: true,
+        city: true,
+        notes: true,
+        items: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            id: true,
+            repairTypeId: true,
+            vehiclePartId: true,
+            quantity: true,
+            comment: true,
+            partOrderRequired: true,
+            photos: { orderBy: { createdAt: 'asc' } },
+          },
+        },
+      },
+    });
+
+    if (!vehicleCheck) {
+      throw new NotFoundException('Vehicle check not found');
+    }
+
+    return vehicleCheck;
+  }
+
   async createPublicShare(
     id: string,
     user: CurrentUserPayload,
@@ -966,18 +1007,6 @@ export class VehicleChecksService {
       );
     }
 
-    const hasExternalProviderRepair = vehicleCheck.items.some(
-      (item) =>
-        item.selectedForSummary &&
-        item.operationalStatus === VehicleCheckItemOperationalStatus.ACTIVE &&
-        item.executionMode === RepairExecutionMode.EXTERNAL_PROVIDER,
-    );
-    if (!hasExternalProviderRepair) {
-      throw new BadRequestException(
-        'No repair assigned to an external provider was selected',
-      );
-    }
-
     const shouldMarkAsRecovered = !vehicleCheck.publicShare.vehicleRecoveredAt;
     const pendingPartOrders = (vehicleCheck.items ?? []).filter(
       (item) =>
@@ -1060,7 +1089,7 @@ export class VehicleChecksService {
       dto.manufacturerId,
       dto.vehicleModelId,
     );
-    await this.ensureVehicleParts(dto.items.map((item) => item.vehiclePartId));
+    await this.ensureVehiclePartsAndPhotoLimits(dto.items);
     const decision = dto.items.length
       ? await this.repairDecisionService.preview(dto.manufacturerId, dto.items)
       : await this.emptyDecisionForManufacturer(dto.manufacturerId);
@@ -1153,6 +1182,9 @@ export class VehicleChecksService {
     user: CurrentUserPayload,
   ) {
     const existing = await this.findOne(id, user);
+    if (dto.expectedUpdatedAt && new Date(dto.expectedUpdatedAt).getTime() !== existing.updatedAt.getTime()) {
+      throw new ConflictException('Ce dossier a été modifié. Recharge-le avant de réessayer.');
+    }
 
     if (existing.status === VehicleCheckStatus.COMPLETED) {
       throw new BadRequestException(
@@ -1179,151 +1211,170 @@ export class VehicleChecksService {
       );
     }
     await this.ensureReferences(agencyId, manufacturerId, vehicleModelId);
-    if (dto.items) {
-      await this.ensureVehicleParts(
-        dto.items.map((item) => item.vehiclePartId),
-      );
-    }
+    const manufacturerChanged = manufacturerId !== existing.manufacturerId;
+    const inputs = dto.items ?? (manufacturerChanged
+      ? existing.items.map((item) => ({
+          id: item.id,
+          repairTypeId: item.repairTypeId,
+          vehiclePartId: item.vehiclePartId,
+          quantity: item.quantity,
+          comment: item.comment ?? undefined,
+          partOrderRequired: item.partOrderRequired,
+          photos: item.photos.map(({ publicId, assetId, secureUrl, width, height, bytes, format }) => ({
+            publicId, assetId: assetId ?? undefined, secureUrl, width, height, bytes, format,
+          })),
+        }))
+      : undefined);
+    const fields = {
+      agencyId: dto.agencyId,
+      manufacturerId: dto.manufacturerId,
+      vehicleModelId: dto.vehicleModelId,
+      licensePlate: dto.licensePlate ? licensePlate : undefined,
+      licensePlateRaw: dto.licensePlate ? sanitizeLicensePlateRaw(dto.licensePlate) : undefined,
+      licensePlateCountry: dto.licensePlateCountry ? licensePlateCountry : undefined,
+      licensePlateRecognitionConfidence: dto.licensePlateRecognitionConfidence,
+      mileage: dto.mileage,
+      checkDate: dto.checkDate ? new Date(dto.checkDate) : undefined,
+      city: dto.city,
+      notes: dto.notes,
+    };
 
-    if (!dto.items) {
-      try {
+    try {
+      if (!inputs) {
         return await this.prisma.vehicleCheck.update({
-          where: { id },
-          data: {
-            agencyId: dto.agencyId,
-            manufacturerId: dto.manufacturerId,
-            vehicleModelId: dto.vehicleModelId,
-            licensePlate: dto.licensePlate ? licensePlate : undefined,
-            licensePlateRaw: dto.licensePlate
-              ? sanitizeLicensePlateRaw(dto.licensePlate)
-              : undefined,
-            licensePlateCountry: dto.licensePlateCountry
-              ? licensePlateCountry
-              : undefined,
-            licensePlateRecognitionConfidence:
-              dto.licensePlateRecognitionConfidence,
-            mileage: dto.mileage,
-            checkDate: dto.checkDate ? new Date(dto.checkDate) : undefined,
-            city: dto.city,
-            notes: dto.notes,
-          },
+          where: { id, updatedAt: existing.updatedAt },
+          data: fields,
           include: vehicleCheckInclude,
         });
-      } catch (error) {
-        if (this.isVehicleIdentityUniqueConstraintError(error)) {
-          await this.throwDuplicateVehicleCheckConflict(
-            licensePlate,
-            licensePlateCountry,
-            user,
-            id,
-          );
-        }
-        throw error;
       }
-    }
 
-    const decision = dto.items.length
-      ? await this.repairDecisionService.preview(manufacturerId, dto.items)
-      : await this.emptyDecisionForManufacturer(manufacturerId);
+      await this.ensureVehiclePartsAndPhotoLimits(inputs);
+      const previousItems = new Map(existing.items.map((item) => [item.id, item]));
+      const samePart = (input: (typeof inputs)[number], item: (typeof existing.items)[number]) =>
+        input.vehiclePartId === item.vehiclePartId ||
+        (!input.vehiclePartId && item.vehiclePart.code === 'UNKNOWN');
+      const rows = inputs.map((input) => {
+        const previous = input.id === undefined
+          ? [...previousItems.values()].find(
+              (item) => item.repairTypeId === input.repairTypeId && samePart(input, item),
+            )
+          : input.id ? previousItems.get(input.id) : undefined;
+        if (input.id && !previous) {
+          throw new BadRequestException('Une réparation modifiée ne fait pas partie de ce contrôle.');
+        }
+        if (previous) previousItems.delete(previous.id);
 
-    const existingPhotoPublicIds = existing.items.flatMap((item) =>
-      item.photos.map((photo) => photo.publicId),
-    );
-    const retainedPhotoPublicIds = new Set(
-      dto.items.flatMap((item) =>
-        (item.photos ?? []).map((photo) => photo.publicId),
-      ),
-    );
-    const removedPhotoPublicIds = existingPhotoPublicIds.filter(
-      (publicId) => !retainedPhotoPublicIds.has(publicId),
-    );
+        const sameRepair = previous && previous.repairTypeId === input.repairTypeId && samePart(input, previous);
+        const orderRequired = input.partOrderRequired ?? false;
+        const sameWork = Boolean(sameRepair && previous && previous.quantity === input.quantity);
+        const sameOrder = Boolean(sameWork && previous && previous.partOrderRequired === orderRequired);
 
-    const updated = await this.prisma
-      .$transaction(async (tx) => {
-        await tx.vehicleCheckItem.deleteMany({ where: { vehicleCheckId: id } });
+        return { input, previous, sameWork, sameOrder };
+      });
+      const requiresReview = manufacturerChanged || previousItems.size > 0 || rows.some((row) => !row.sameOrder);
+      if (requiresReview && existing.publicShare?.takenInChargeAt) {
+        throw new ConflictException('Le véhicule a déjà été pris en charge. Seuls les photos et les commentaires des réparations peuvent être modifiés.');
+      }
 
-        return tx.vehicleCheck.update({
-          where: { id },
+      const decision = requiresReview
+        ? inputs.length
+          ? await this.repairDecisionService.preview(manufacturerId, inputs)
+          : await this.emptyDecisionForManufacturer(manufacturerId)
+        : null;
+      const create: Prisma.VehicleCheckItemUncheckedCreateWithoutVehicleCheckInput[] = [];
+      const update: Prisma.VehicleCheckItemUpdateWithWhereUniqueWithoutVehicleCheckInput[] = [];
+
+      for (const [index, { input, previous, sameWork, sameOrder }] of rows.entries()) {
+        const decisionLine = decision?.items[index];
+        const decisionFields = decisionLine ? {
+          repairTypeId: decisionLine.repairTypeId,
+          vehiclePartId: decisionLine.vehiclePartId,
+          quantity: decisionLine.quantity,
+          unitInternalSavingAmount: decisionLine.unitInternalSavingAmount,
+          totalInternalSavingAmount: decisionLine.totalInternalSavingAmount,
+          unitInternalCost: decisionLine.unitInternalCost,
+          totalInternalCost: decisionLine.totalInternalCost,
+          decisionStatus: decisionLine.decisionStatus,
+          decisionMessage: decisionLine.decisionMessage,
+        } : undefined;
+        const photos = input.photos ?? [];
+        const orderFields = {
+          partOrderRequired: input.partOrderRequired ?? false,
+          partOrderStatus: input.partOrderRequired ? PartOrderStatus.TO_ORDER : PartOrderStatus.NOT_REQUIRED,
+        };
+        if (!previous && decisionFields) {
+          create.push({
+            ...decisionFields,
+            ...orderFields,
+            comment: input.comment,
+            photos: { create: photos },
+          });
+        }
+        if (!previous) continue;
+
+        const previousPhotoIds = new Set(previous.photos.map((photo) => photo.publicId));
+        update.push({
+          where: { id: previous.id },
           data: {
-            agencyId: dto.agencyId,
-            manufacturerId: dto.manufacturerId,
-            vehicleModelId: dto.vehicleModelId,
-            licensePlate: dto.licensePlate ? licensePlate : undefined,
-            licensePlateRaw: dto.licensePlate
-              ? sanitizeLicensePlateRaw(dto.licensePlate)
-              : undefined,
-            licensePlateCountry: dto.licensePlateCountry
-              ? licensePlateCountry
-              : undefined,
-            licensePlateRecognitionConfidence:
-              dto.licensePlateRecognitionConfidence,
-            mileage: dto.mileage,
-            checkDate: dto.checkDate ? new Date(dto.checkDate) : undefined,
-            city: dto.city,
-            notes: dto.notes,
+            ...decisionFields,
+            ...(!sameOrder ? {
+              ...orderFields,
+              partOrderPrice: null,
+              partOrderReference: null,
+              partOrderedAt: null,
+            } : {}),
+            ...(!sameWork ? {
+              executionMode: null,
+              executionCompletedAt: null,
+              selectedForSummary: true,
+              operationalStatus: VehicleCheckItemOperationalStatus.ACTIVE,
+              operationalComment: null,
+            } : {}),
+            comment: input.comment ?? null,
+            photos: {
+              deleteMany: { publicId: { notIn: photos.map((photo) => photo.publicId) } },
+              create: photos.filter((photo) => !previousPhotoIds.has(photo.publicId)),
+            },
+          },
+        });
+      }
+
+      const updated = await this.prisma.vehicleCheck.update({
+        where: { id, updatedAt: existing.updatedAt },
+        data: {
+          ...fields,
+          ...(decision ? {
             totalInternalSavingAmount: decision.totalInternalSavingAmount,
             totalInternalCost: decision.totalInternalCost,
             constructorAllowanceAmount: decision.constructorAllowanceAmount,
             allowanceDifferenceAmount: decision.allowanceDifferenceAmount,
             decisionSummary: decision.decisionSummary,
-            status:
-              existing.status === VehicleCheckStatus.DRAFT
-                ? undefined
-                : VehicleCheckStatus.TO_ANALYZE,
-            summaryFinalizedAt:
-              existing.status === VehicleCheckStatus.DRAFT ? undefined : null,
-            items: {
-              create: decision.items.map((item, index) => ({
-                repairTypeId: item.repairTypeId,
-                vehiclePartId: item.vehiclePartId,
-                quantity: item.quantity,
-                unitInternalSavingAmount: item.unitInternalSavingAmount,
-                totalInternalSavingAmount: item.totalInternalSavingAmount,
-                unitInternalCost: item.unitInternalCost,
-                totalInternalCost: item.totalInternalCost,
-                decisionStatus: item.decisionStatus,
-                decisionMessage: item.decisionMessage,
-                comment: item.comment,
-                partOrderRequired: item.partOrderRequired,
-                partOrderStatus: item.partOrderRequired
-                  ? PartOrderStatus.TO_ORDER
-                  : PartOrderStatus.NOT_REQUIRED,
-                photos: {
-                  create: (dto.items?.[index]?.photos ?? []).map((photo) => ({
-                    publicId: photo.publicId,
-                    assetId: photo.assetId,
-                    secureUrl: photo.secureUrl,
-                    width: photo.width,
-                    height: photo.height,
-                    bytes: photo.bytes,
-                    format: photo.format,
-                  })),
-                },
-              })),
-            },
-          },
-          include: vehicleCheckInclude,
-        });
-      })
-      .catch(async (error: unknown) => {
-        if (this.isVehicleIdentityUniqueConstraintError(error)) {
-          await this.throwDuplicateVehicleCheckConflict(
-            licensePlate,
-            licensePlateCountry,
-            user,
-            id,
-          );
-        }
-        throw error;
+            ...(existing.status !== VehicleCheckStatus.DRAFT ? {
+              status: VehicleCheckStatus.TO_ANALYZE,
+              summaryFinalizedAt: null,
+              completedAt: null,
+              ...(existing.publicShare ? { publicShare: { update: { isEnabled: false } } } : {}),
+            } : {}),
+          } : {}),
+          items: { deleteMany: { id: { in: [...previousItems.keys()] } }, create, update },
+        },
+        include: vehicleCheckInclude,
       });
 
-    await Promise.allSettled(
-      removedPhotoPublicIds.map((publicId) =>
-        this.cloudinaryService.destroy(publicId),
-      ),
-    );
-
-    return updated;
+      const retainedPhotoIds = new Set(updated.items.flatMap((item) => item.photos.map((photo) => photo.publicId)));
+      await Promise.allSettled(existing.items.flatMap((item) => item.photos)
+        .filter((photo) => !retainedPhotoIds.has(photo.publicId))
+        .map((photo) => this.cloudinaryService.destroy(photo.publicId)));
+      return updated;
+    } catch (error) {
+      if (this.isVehicleIdentityUniqueConstraintError(error)) {
+        await this.throwDuplicateVehicleCheckConflict(licensePlate, licensePlateCountry, user, id);
+      }
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new ConflictException('Ce dossier a été modifié. Recharge-le avant de réessayer.');
+      }
+      throw error;
+    }
   }
 
   async complete(id: string, user: CurrentUserPayload) {
@@ -1403,6 +1454,21 @@ export class VehicleChecksService {
       (item) =>
         item.operationalStatus === VehicleCheckItemOperationalStatus.ACTIVE,
     );
+    if (vehicleCheck.publicShare?.takenInChargeAt) {
+      const externalIds = vehicleCheck.items
+        .filter((item) => item.selectedForSummary &&
+          item.operationalStatus === VehicleCheckItemOperationalStatus.ACTIVE &&
+          item.executionMode === RepairExecutionMode.EXTERNAL_PROVIDER)
+        .map((item) => item.id);
+      const nextExternalIds = activeSelectedItems
+        .filter((item) => executionModeByItemId.get(item.id) === RepairExecutionMode.EXTERNAL_PROVIDER)
+        .map((item) => item.id);
+      if (externalIds.length !== nextExternalIds.length ||
+          externalIds.some((id) => !nextExternalIds.includes(id))) {
+        throw new ConflictException('Le véhicule est chez le prestataire. Les réparations qui lui sont confiées ne peuvent plus être changées ici.');
+      }
+    }
+
     const hasExternalSelectedItems = activeSelectedItems.some(
       (item) =>
         executionModeByItemId.get(item.id) ===
@@ -1411,6 +1477,15 @@ export class VehicleChecksService {
     const closesWithoutDamage =
       activeSelectedItems.length === 0 &&
       !vehicleCheck.publicShare?.takenInChargeAt;
+    const hasPendingWork = activeSelectedItems.some((item) =>
+      (item.partOrderRequired && item.partOrderStatus === PartOrderStatus.TO_ORDER) ||
+      (executionModeByItemId.get(item.id) === RepairExecutionMode.ON_SITE &&
+        !executionCompletedAtByItemId.get(item.id)),
+    );
+    const hasPendingRecovery =
+      (hasExternalSelectedItems || Boolean(vehicleCheck.publicShare?.takenInChargeAt)) &&
+      !vehicleCheck.publicShare?.vehicleRecoveredAt;
+    const closesAfterWork = !closesWithoutDamage && !hasPendingWork && !hasPendingRecovery;
     const totalInternalSavingAmount = activeSelectedItems.reduce(
       (total, item) => total.plus(item.totalInternalSavingAmount),
       new Prisma.Decimal(0),
@@ -1432,7 +1507,7 @@ export class VehicleChecksService {
         },
       });
 
-      for (const item of dto.items) {
+      for (const item of activeSelectedItems) {
         await tx.vehicleCheckItem.update({
           where: { id: item.id },
           data: {
@@ -1453,10 +1528,10 @@ export class VehicleChecksService {
       return tx.vehicleCheck.update({
         where: { id },
         data: {
-          completedAt: closesWithoutDamage ? now : null,
+          completedAt: closesWithoutDamage || closesAfterWork ? now : null,
           status: closesWithoutDamage
             ? VehicleCheckStatus.CLOSED_NO_DAMAGE
-            : VehicleCheckStatus.SUMMARY_READY,
+            : closesAfterWork ? VehicleCheckStatus.COMPLETED : VehicleCheckStatus.SUMMARY_READY,
           summaryFinalizedAt,
           totalInternalSavingAmount,
           totalInternalCost,
@@ -1577,12 +1652,12 @@ export class VehicleChecksService {
     }
   }
 
-  private async ensureVehicleParts(vehiclePartIds: Array<string | undefined>) {
+  private async ensureVehiclePartsAndPhotoLimits(items: CreateVehicleCheckDto['items']) {
     const uniqueVehiclePartIds = [
       ...new Set(
-        vehiclePartIds.filter((vehiclePartId): vehiclePartId is string =>
-          Boolean(vehiclePartId),
-        ),
+        items
+          .map((item) => item.vehiclePartId)
+          .filter((vehiclePartId): vehiclePartId is string => Boolean(vehiclePartId)),
       ),
     ];
 
@@ -1592,11 +1667,24 @@ export class VehicleChecksService {
 
     const vehicleParts = await this.prisma.vehiclePart.findMany({
       where: { id: { in: uniqueVehiclePartIds }, isActive: true },
-      select: { id: true },
+      select: { id: true, code: true },
     });
 
     if (vehicleParts.length !== uniqueVehiclePartIds.length) {
       throw new NotFoundException('One or more vehicle parts were not found');
+    }
+
+    const unknownPartId = vehicleParts.find((part) => part.code === 'UNKNOWN')?.id;
+    const zonePhotoCounts = new Map<string, number>();
+    for (const item of items) {
+      const zoneId = item.vehiclePartId;
+      if (!zoneId || zoneId === unknownPartId) continue;
+
+      const photoCount = (zonePhotoCounts.get(zoneId) ?? 0) + (item.photos?.length ?? 0);
+      if (photoCount > MAX_DAMAGE_PHOTOS_PER_ZONE) {
+        throw new BadRequestException(`${MAX_DAMAGE_PHOTOS_PER_ZONE} photos maximum par zone.`);
+      }
+      zonePhotoCounts.set(zoneId, photoCount);
     }
   }
 
@@ -2105,16 +2193,16 @@ export class VehicleChecksService {
       ),
       '</table>',
       requestComment
-        ? `<div style="margin:0 0 18px;padding:12px 14px;border-left:4px solid #0f766e;background:#f0fdfa;border-radius:8px"><p style="margin:0 0 4px;font-size:12px;font-weight:700;color:#0f766e;text-transform:uppercase">Commentaire</p><p style="margin:0;font-size:14px;color:#134e4a">${this.escapeHtml(requestComment)}</p></div>`
+        ? `<div style="margin:0 0 18px;padding:12px 14px;border-left:4px solid ${AVIS_BLUE};background:${AVIS_BLUE_SURFACE};border-radius:8px"><p style="margin:0 0 4px;font-size:12px;font-weight:700;color:${AVIS_BLUE};text-transform:uppercase">Commentaire</p><p style="margin:0;font-size:14px;color:${AVIS_BLUE_DARK}">${this.escapeHtml(requestComment)}</p></div>`
         : '',
       '<p style="margin:0 0 16px;font-size:15px;color:#334155">Le dossier contient toutes les réparations contrôlées, les commentaires et les photos associées.</p>',
-      `<p style="margin:0 0 16px"><a href="${safePublicUrl}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:11px 16px;border-radius:7px;font-weight:700">Consulter le dossier</a></p>`,
-      '<div style="margin:18px 0;padding:16px;text-align:center;background:#f0fdfa;border:2px solid #0f766e;border-radius:10px">',
-      '<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f766e">Votre code personnel permanent</p>',
+      `<p style="margin:0 0 16px"><a href="${safePublicUrl}" style="display:inline-block;background:${AVIS_BLUE};color:#ffffff;text-decoration:none;padding:11px 16px;border-radius:7px;font-weight:700">Consulter le dossier</a></p>`,
+      `<div style="margin:18px 0;padding:16px;text-align:center;background:${AVIS_BLUE_SURFACE};border:2px solid ${AVIS_BLUE};border-radius:10px">`,
+      `<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${AVIS_BLUE}">Votre code personnel permanent</p>`,
       `<p style="margin:0;font-family:Arial,sans-serif;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:4px;color:#0f172a">${this.escapeHtml(personalAccessCode)}</p>`,
       '<p style="margin:8px 0 0;font-size:11px;color:#64748b">Ce code reste identique pour toutes vos demandes.</p>',
       '</div>',
-      `<p style="margin:0;font-size:12px;color:#64748b">Si le bouton ne fonctionne pas, copiez ce lien :<br><a href="${safePublicUrl}" style="color:#0f766e;word-break:break-all">${safePublicUrl}</a></p>`,
+      `<p style="margin:0;font-size:12px;color:#64748b">Si le bouton ne fonctionne pas, copiez ce lien :<br><a href="${safePublicUrl}" style="color:${AVIS_BLUE};word-break:break-all">${safePublicUrl}</a></p>`,
       '</div>',
       '</div>',
       '</div>',
@@ -2234,8 +2322,8 @@ export class VehicleChecksService {
       ),
       '</table>',
       '<p style="margin:0 0 16px;font-size:15px;color:#334155">Le dossier contient le détail à chiffrer, les commentaires et les photos des dommages.</p>',
-      `<p style="margin:0 0 16px"><a href="${safePublicUrl}" style="display:inline-block;background:#0f766e;color:#ffffff;text-decoration:none;padding:11px 16px;border-radius:7px;font-weight:700">Consulter le dossier</a></p>`,
-      `<p style="margin:0 0 18px;font-size:12px;color:#64748b">Si le bouton ne fonctionne pas, copiez ce lien :<br><a href="${safePublicUrl}" style="color:#0f766e;word-break:break-all">${safePublicUrl}</a></p>`,
+      `<p style="margin:0 0 16px"><a href="${safePublicUrl}" style="display:inline-block;background:${AVIS_BLUE};color:#ffffff;text-decoration:none;padding:11px 16px;border-radius:7px;font-weight:700">Consulter le dossier</a></p>`,
+      `<p style="margin:0 0 18px;font-size:12px;color:#64748b">Si le bouton ne fonctionne pas, copiez ce lien :<br><a href="${safePublicUrl}" style="color:${AVIS_BLUE};word-break:break-all">${safePublicUrl}</a></p>`,
       `<p style="margin:0;font-size:15px;color:#334155">Merci de transmettre votre devis en réponse à l'email de la personne qui gère le véhicule${contactEmailLabel} ou selon les modalités de l'établissement.</p>`,
       '</div>',
       '</div>',

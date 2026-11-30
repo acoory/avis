@@ -20,9 +20,9 @@ import {
   ManufacturerRepairRuleStatus,
   RepairType,
   CreateVehicleCheckPayload,
-  RepairDecisionInputItem,
-  RepairDecisionPreview,
+  UpdateVehicleCheckPayload,
   VehicleCheck,
+  VehicleCheckEditData,
   VehicleCheckListResponse,
   VehicleCheckSearchResult,
   VehicleCheckDecisionShare,
@@ -433,6 +433,11 @@ export const businessService = {
     return data;
   },
 
+  async vehicleCheckEditData(id: string) {
+    const { data } = await api.get<VehicleCheckEditData>(`/vehicle-checks/${id}/edit-data`);
+    return data;
+  },
+
   async createVehicleCheck(payload: CreateVehicleCheckPayload) {
     const { data } = await api.post<VehicleCheck>("/vehicle-checks", payload);
     return data;
@@ -455,7 +460,7 @@ export const businessService = {
     return data;
   },
 
-  async updateVehicleCheck(id: string, payload: CreateVehicleCheckPayload) {
+  async updateVehicleCheck(id: string, payload: UpdateVehicleCheckPayload) {
     const { data } = await api.patch<VehicleCheck>(
       `/vehicle-checks/${id}`,
       payload,
@@ -527,17 +532,6 @@ export const businessService = {
   ) {
     const { data } = await api.patch<VehicleCheckItem>(
       `/vehicle-check-items/${id}/operational-status`,
-      payload,
-    );
-    return data;
-  },
-
-  async previewDecision(payload: {
-    manufacturerId: string;
-    items: RepairDecisionInputItem[];
-  }) {
-    const { data } = await api.post<RepairDecisionPreview>(
-      "/vehicle-checks/preview-decision",
       payload,
     );
     return data;
@@ -850,6 +844,11 @@ export const businessService = {
     return data;
   },
 
+  async manufacturerOptions() {
+    const { data } = await api.get<Pick<Manufacturer, "id" | "name">[]>("/manufacturers/options");
+    return data;
+  },
+
   async createManufacturer(payload: { name: string }) {
     const { data } = await api.post<Manufacturer>("/manufacturers", payload);
     return data;
@@ -1009,23 +1008,14 @@ export function exportVehicleChecksUrl(params?: {
   dateFrom?: string;
   dateTo?: string;
 }) {
-  const url = new URL(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/exports/vehicle-checks.xlsx`,
-  );
-
-  if (params?.collaboratorId) {
-    url.searchParams.set("collaboratorId", params.collaboratorId);
-  }
-
-  if (params?.dateFrom) {
-    url.searchParams.set("dateFrom", params.dateFrom);
-  }
-
-  if (params?.dateTo) {
-    url.searchParams.set("dateTo", params.dateTo);
-  }
-
-  return url.toString();
+  return api.getUri({
+    url: "/exports/vehicle-checks.xlsx",
+    params: {
+      collaboratorId: params?.collaboratorId || undefined,
+      dateFrom: params?.dateFrom || undefined,
+      dateTo: params?.dateTo || undefined,
+    },
+  });
 }
 
 export function publicVehicleStatusExportUrl(
@@ -1035,14 +1025,13 @@ export function publicVehicleStatusExportUrl(
     status?: "IN_PROGRESS" | "COMPLETED" | "ALL";
   },
 ) {
-  const url = new URL(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/public/vehicle-status/${encodeURIComponent(token)}/export.xlsx`,
-  );
-
-  if (params?.search) url.searchParams.set("search", params.search);
-  if (params?.status) url.searchParams.set("status", params.status);
-
-  return url.toString();
+  return api.getUri({
+    url: `/public/vehicle-status/${encodeURIComponent(token)}/export.xlsx`,
+    params: {
+      search: params?.search || undefined,
+      status: params?.status,
+    },
+  });
 }
 
 export function exportDashboardKpisUrl(params: {
@@ -1053,22 +1042,15 @@ export function exportDashboardKpisUrl(params: {
   kpis: string[];
   partCodes?: string[];
 }) {
-  const url = new URL(
-    `${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"}/exports/dashboard-kpis.xlsx`,
-  );
-
-  if (params.collaboratorId) {
-    url.searchParams.set("collaboratorId", params.collaboratorId);
-  }
-  if (params.dateFrom) url.searchParams.set("dateFrom", params.dateFrom);
-  if (params.dateTo) url.searchParams.set("dateTo", params.dateTo);
-  if (params.groupBy && params.groupBy !== "none") {
-    url.searchParams.set("groupBy", params.groupBy);
-  }
-  if (params.kpis.length) url.searchParams.set("kpis", params.kpis.join(","));
-  if (params.partCodes?.length) {
-    url.searchParams.set("partCodes", params.partCodes.join(","));
-  }
-
-  return url.toString();
+  return api.getUri({
+    url: "/exports/dashboard-kpis.xlsx",
+    params: {
+      collaboratorId: params.collaboratorId || undefined,
+      dateFrom: params.dateFrom || undefined,
+      dateTo: params.dateTo || undefined,
+      groupBy: params.groupBy === "none" ? undefined : params.groupBy,
+      kpis: params.kpis.join(",") || undefined,
+      partCodes: params.partCodes?.join(",") || undefined,
+    },
+  });
 }

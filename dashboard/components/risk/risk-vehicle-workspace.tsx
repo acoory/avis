@@ -544,7 +544,7 @@ export function RiskVehicleWorkspace({
               </p>
               <button
                 aria-label={`Copier l'immatriculation ${plate}`}
-                className="hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-teal-700 sm:inline-flex"
+                className="hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-avis-blue sm:inline-flex"
                 title={
                   isPlateCopied
                     ? "Immatriculation copiée"
@@ -712,7 +712,7 @@ export function RiskVehicleWorkspace({
                   Étape {photoStepIndex + 1} sur {photoStepLabels.length}
                 </p>
               </div>
-              <span className="text-xs font-semibold text-teal-800">
+              <span className="text-xs font-semibold text-avis-blue">
                 {Math.round(
                   (photoSections
                     .flatMap((section) => section.slots)
@@ -729,7 +729,7 @@ export function RiskVehicleWorkspace({
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-slate-200">
               <div
-                className="h-full rounded-full bg-teal-700 transition-all"
+                className="h-full rounded-full bg-avis-blue transition-all"
                 style={{
                   width: `${
                     (photoSections
@@ -759,7 +759,7 @@ export function RiskVehicleWorkspace({
                     className={cn(
                       "min-w-0 rounded-lg border px-1 py-2 text-center transition",
                       photoStepIndex === index
-                        ? "border-teal-700 bg-teal-50 text-teal-900"
+                        ? "border-avis-blue bg-avis-blue-surface text-avis-blue-dark"
                         : "border-slate-200 bg-white text-slate-500",
                     )}
                     key={step.label}
@@ -772,7 +772,7 @@ export function RiskVehicleWorkspace({
                         complete
                           ? "bg-emerald-600 text-white"
                           : photoStepIndex === index
-                            ? "bg-teal-700 text-white"
+                            ? "bg-avis-blue text-white"
                             : "bg-slate-100 text-slate-500",
                       )}
                     >
@@ -919,7 +919,7 @@ export function RiskVehicleWorkspace({
 
                   return (
                     <div
-                      className="scroll-mt-20 rounded-lg border border-teal-200 bg-teal-50/30 p-3"
+                      className="scroll-mt-20 rounded-lg border border-avis-blue/20 bg-avis-blue-surface/30 p-3"
                       id={`risk-damage-${groupId}`}
                       key={groupId}
                     >
@@ -1017,7 +1017,7 @@ export function RiskVehicleWorkspace({
         {vehicle.status === "DRAFT" &&
         isCreator &&
         (!isPhotoJourney || photoStepIndex === 4) ? (
-          <Card className={canSubmit ? "border-teal-200 bg-teal-50/40" : ""}>
+          <Card className={canSubmit ? "border-avis-blue/20 bg-avis-blue-surface/40" : ""}>
             <CardContent className="space-y-4 p-5">
               <div>
                 <p className="text-base font-semibold text-slate-950">
@@ -1206,7 +1206,7 @@ function RiskPhotoGallery({
     <section className="overflow-hidden rounded-lg border border-gray-200 bg-white shadow-none">
       <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
             <Images className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -1268,7 +1268,7 @@ function RiskPhotoGallery({
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6">
               {section.items.map((item) => (
                 <button
-                  className="group min-w-0 overflow-hidden rounded-md border border-gray-200 bg-white text-left transition hover:border-teal-300 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+                  className="group min-w-0 overflow-hidden rounded-md border border-gray-200 bg-white text-left transition hover:border-avis-blue/35 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-avis-blue"
                   key={item.photo.id}
                   type="button"
                   onClick={() => onOpen(item.photo.id)}
@@ -1468,7 +1468,7 @@ function RiskAssignmentEditor({
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-teal-100 bg-teal-50/50 p-3">
+    <div className="space-y-3 rounded-lg border border-avis-blue/12 bg-avis-blue-surface/50 p-3">
       <div>
         <p className="text-sm font-semibold text-slate-950">
           Modifier l’attribution
@@ -1636,7 +1636,7 @@ function TiresCard({
                 className={cn(
                   "rounded-lg border px-1.5 py-2 text-center text-xs font-semibold transition",
                   currentIndex === index
-                    ? "border-teal-700 bg-teal-50 text-teal-900"
+                    ? "border-avis-blue bg-avis-blue-surface text-avis-blue-dark"
                     : "border-slate-200 bg-white text-slate-600",
                 )}
                 key={item.id}
@@ -1786,7 +1786,7 @@ function PhotoCard({
           )}
           {isUploading ? (
             <div className="absolute inset-0 flex items-center justify-center bg-white/80">
-              <LoaderCircle className="h-7 w-7 animate-spin text-teal-700" />
+              <LoaderCircle className="h-7 w-7 animate-spin text-avis-blue" />
             </div>
           ) : null}
           {photo && canEdit ? (
@@ -1991,7 +1991,7 @@ function RiskConversationPanel({
     <Card className="overflow-hidden border-gray-200 shadow-none xl:flex xl:h-[calc(100dvh-5rem)] xl:min-h-[32rem] xl:flex-col">
       <div className="flex shrink-0 items-center justify-between gap-3 border-b border-gray-100 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
             <MessageSquareText className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -2038,7 +2038,7 @@ function RiskConversationPanel({
                 className={cn(
                   "max-w-[92%] rounded-lg border px-3 py-2.5",
                   mine
-                    ? "ml-auto border-teal-100 bg-teal-50"
+                    ? "ml-auto border-avis-blue/12 bg-avis-blue-surface"
                     : "border-gray-200 bg-white",
                 )}
                 key={message.id}
@@ -2067,7 +2067,7 @@ function RiskConversationPanel({
                   <div className="mt-2 space-y-1.5">
                     {message.attachments.map((attachment) => (
                       <a
-                        className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 py-2 text-xs font-medium text-teal-800 hover:bg-teal-50"
+                        className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 py-2 text-xs font-medium text-avis-blue hover:bg-avis-blue-surface"
                         href={cloudinaryAssetUrl(attachment.secureUrl)}
                         key={attachment.id ?? attachment.publicId}
                         rel="noreferrer"
@@ -2094,7 +2094,7 @@ function RiskConversationPanel({
       {canPost ? (
         <div className="shrink-0 space-y-3 border-t border-gray-100 bg-white p-4">
           <textarea
-            className="min-h-24 max-h-36 w-full resize-y rounded-md border border-gray-200 p-3 text-sm outline-none focus:ring-2 focus:ring-teal-500"
+            className="min-h-24 max-h-36 w-full resize-y rounded-md border border-gray-200 p-3 text-sm outline-none focus:ring-2 focus:ring-avis-blue"
             placeholder="Écrire un commentaire sur le véhicule…"
             value={body}
             onChange={(event) => setBody(event.target.value)}
@@ -2237,7 +2237,7 @@ function CompactInformation({
       <p
         className={cn(
           "truncate text-[11px] font-semibold leading-4",
-          accent ? "text-teal-700" : "text-gray-900",
+          accent ? "text-avis-blue" : "text-gray-900",
         )}
         title={value}
       >

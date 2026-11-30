@@ -1,3 +1,4 @@
+import { AVIS_BLUE_ARGB } from '../common/brand-colors';
 import {
   BadRequestException,
   ConflictException,
@@ -325,7 +326,7 @@ export class AgenciesService {
     worksheet.getCell('A1').fill = {
       type: 'pattern',
       pattern: 'solid',
-      fgColor: { argb: 'FF0F766E' },
+      fgColor: { argb: AVIS_BLUE_ARGB },
     };
     worksheet.getCell('A1').alignment = { vertical: 'middle' };
     worksheet.getRow(1).height = 28;

@@ -157,7 +157,7 @@ export default function ManufacturersPage() {
             className: "px-4 py-3 font-medium text-gray-950",
             cell: (manufacturer) => (
               <Link
-                className="font-semibold text-teal-700 underline-offset-4 hover:underline"
+                className="font-semibold text-avis-blue underline-offset-4 hover:underline"
                 href={`/dashboard/manufacturers/${manufacturer.id}/rules`}
               >
                 {manufacturer.name}

@@ -196,13 +196,13 @@ export default function SalvageEvaluationPage() {
       <WorkflowSteps step={step} />
 
       {draftRestored && step === "form" ? (
-        <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-teal-200 bg-teal-50/60 px-4 py-2.5 text-sm text-teal-900">
+        <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-avis-blue/20 bg-avis-blue-surface/60 px-4 py-2.5 text-sm text-avis-blue-dark">
           <span className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 shrink-0 text-teal-700" />
+            <Sparkles className="h-4 w-4 shrink-0 text-avis-blue" />
             Brouillon restauré automatiquement depuis votre dernière visite.
           </span>
           <button
-            className="flex items-center gap-1 text-xs font-semibold text-teal-700 underline-offset-2 hover:underline"
+            className="flex items-center gap-1 text-xs font-semibold text-avis-blue underline-offset-2 hover:underline"
             onClick={restart}
             type="button"
           >
@@ -216,7 +216,7 @@ export default function SalvageEvaluationPage() {
         <div className="mb-6 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-gray-100">
             <div
-              className="h-full rounded-full bg-teal-600 transition-[width] duration-300"
+              className="h-full rounded-full bg-avis-blue transition-[width] duration-300"
               style={{
                 width: `${(completedCount / PROGRESS_FIELDS.length) * 100}%`,
               }}
@@ -303,7 +303,7 @@ export default function SalvageEvaluationPage() {
                   <Field label="Canal d’achat" required>
                     <select
                       required
-                      className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-teal-700"
+                      className="flex h-10 w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-avis-blue"
                       value={values.purchaseChannel}
                       onChange={(event) =>
                         update(
@@ -455,10 +455,10 @@ export default function SalvageEvaluationPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-teal-200 bg-teal-50/40">
+            <Card className="border-avis-blue/20 bg-avis-blue-surface/40">
               <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <div className="rounded-full bg-teal-100 p-2 text-teal-700">
+                  <div className="rounded-full bg-avis-blue-tint p-2 text-avis-blue">
                     <Mail className="h-5 w-5" />
                   </div>
                   <div>
@@ -564,9 +564,9 @@ function WorkflowSteps({ step }: { step: "form" | "review" | "sent" }) {
               className={cn(
                 "flex h-7 w-7 items-center justify-center rounded-full border text-xs font-bold",
                 index < activeIndex &&
-                  "border-teal-700 bg-teal-700 text-white",
+                  "border-avis-blue bg-avis-blue text-white",
                 index === activeIndex &&
-                  "border-teal-700 bg-teal-50 text-teal-800",
+                  "border-avis-blue bg-avis-blue-surface text-avis-blue",
                 index > activeIndex &&
                   "border-gray-200 bg-white text-gray-400",
               )}
@@ -586,7 +586,7 @@ function WorkflowSteps({ step }: { step: "form" | "review" | "sent" }) {
             <div
               className={cn(
                 "mx-3 h-px flex-1",
-                index < activeIndex ? "bg-teal-700" : "bg-gray-200",
+                index < activeIndex ? "bg-avis-blue" : "bg-gray-200",
               )}
             />
           ) : null}
@@ -666,7 +666,7 @@ function DocumentPreview({
                 <div
                   className={cn(
                     "flex min-h-7 items-center border-b border-r border-gray-300 px-2 text-gray-700 transition-colors",
-                    field && field === focusedField && "bg-teal-50 font-semibold text-teal-800",
+                    field && field === focusedField && "bg-avis-blue-surface font-semibold text-avis-blue",
                   )}
                 >
                   {label}
@@ -674,7 +674,7 @@ function DocumentPreview({
                 <div
                   className={cn(
                     "flex min-h-7 items-center justify-center border-b border-gray-700 bg-[#ffc000] px-2 text-center font-bold text-gray-950 transition-shadow",
-                    field && field === focusedField && "ring-2 ring-inset ring-teal-600",
+                    field && field === focusedField && "ring-2 ring-inset ring-avis-blue",
                   )}
                 >
                   {value || <span className="text-amber-800/40">À remplir</span>}

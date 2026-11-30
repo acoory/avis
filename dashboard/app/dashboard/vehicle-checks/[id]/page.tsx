@@ -1,6 +1,7 @@
 "use client";
 
-import { CarFront, Check, CheckCircle2, CheckSquare2, ChevronDown, ChevronLeft, ChevronRight, Copy, Info, Minus, Package, Wrench } from "lucide-react";
+import { CarFront, Check, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, Copy, Info, Minus, Package, Wrench } from "lucide-react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RepairRequestEmailDialog } from "@/components/business/repair-request-email-dialog";
@@ -15,6 +16,8 @@ import { LoadingScreen } from "@/components/dashboard/loading-screen";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { formatDate, formatLicensePlate, formatMoney, normalizeLicensePlate } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import { vehicleCheckClosureLabel } from "@/lib/vehicle-check-workflow";
 import { businessService } from "@/services/business.service";
 import { VehicleCheck, VehicleCheckItem } from "@/types/business";
 
@@ -76,40 +79,39 @@ export default function VehicleCheckDetailsPage() {
       item.executionMode === "ON_SITE" &&
       !item.executionCompletedAt,
   ).length;
-  const pendingPartOrderCount = (vehicleCheck.items ?? []).filter(
+  const pendingPartOrders = (vehicleCheck.items ?? []).filter(
     (item) =>
       item.selectedForSummary &&
       item.operationalStatus === "ACTIVE" &&
       item.partOrderRequired &&
       item.partOrderStatus === "TO_ORDER",
-  ).length;
+  );
+  const pendingPartOrderCount = pendingPartOrders.length;
   const hasPendingProviderDeposit =
     externalRepairCount > 0 && !vehicleCheck.publicShare?.takenInChargeAt;
   const hasPendingVehicleRecovery =
-    externalRepairCount > 0 &&
-    Boolean(vehicleCheck.publicShare?.takenInChargeAt) &&
-    !vehicleCheck.publicShare?.vehicleRecoveredAt;
-  const hasPendingInterventionActions =
-    pendingPartOrderCount > 0 ||
-    pendingOnSiteRepairCount > 0 ||
-    hasPendingProviderDeposit ||
-    hasPendingVehicleRecovery;
-  const hasSummaryToPrepare = vehicleCheck.status === "TO_ANALYZE" && !vehicleCheck.summaryFinalizedAt;
-  const hasPendingActions =
-    hasSummaryToPrepare ||
-    (vehicleCheck.status === "SUMMARY_READY" && hasPendingInterventionActions);
-  const pendingActionCount = hasSummaryToPrepare
-    ? 1
-    : Number(pendingPartOrderCount > 0) +
-      Number(pendingOnSiteRepairCount > 0) +
-      Number(hasPendingProviderDeposit || hasPendingVehicleRecovery);
-  const isClosedWithoutDamage = vehicleCheck.status === "CLOSED_NO_DAMAGE";
-  const isCompleted = vehicleCheck.status === "COMPLETED";
-  const displaysSummary =
-    vehicleCheck.status === "TO_ANALYZE" ||
-    vehicleCheck.status === "SUMMARY_READY" ||
-    isClosedWithoutDamage ||
-    isCompleted;
+    Boolean(vehicleCheck.publicShare?.takenInChargeAt) && !vehicleCheck.publicShare?.vehicleRecoveredAt;
+  const closure = vehicleCheckClosureLabel(vehicleCheck);
+  const displaysSummary = vehicleCheck.status === "TO_ANALYZE" || vehicleCheck.status === "SUMMARY_READY" || Boolean(closure);
+  const actions = vehicleCheck.status === "SUMMARY_READY" ? [
+    ...(pendingPartOrderCount ? [{
+      id: "parts",
+      content: <PartOrderStatus count={pendingPartOrderCount} itemId={pendingPartOrders[0].id} />,
+    }] : []),
+    ...(hasPendingProviderDeposit || (hasPendingVehicleRecovery && !pendingPartOrderCount) ? [{
+      id: "provider",
+      content: (
+        <RepairRequestStatus
+          pendingPartOrderCount={pendingPartOrderCount}
+          vehicleCheck={vehicleCheck}
+          onRecoverVehicle={() => setRecoveredDialogOpen(true)}
+          onSendRepairRequest={() => setEmailDialogOpen(true)}
+        />
+      ),
+    }] : []),
+    ...(pendingOnSiteRepairCount ? [{ id: "on-site", content: <OnSiteRepairStatus vehicleCheck={vehicleCheck} /> }] : []),
+  ] : [];
+  const [nextAction, ...otherActions] = actions;
 
   return (
     <>
@@ -119,77 +121,60 @@ export default function VehicleCheckDetailsPage() {
         onUpdated={setVehicleCheck}
       />
 
-      <section className="relative isolate z-0 rounded-lg border border-gray-200 bg-white">
+      <div className="mx-auto max-w-[96rem] space-y-4">
         <VehicleProgressStepper vehicleCheck={vehicleCheck} />
 
-        {hasPendingActions ? (
-          <section className="border-y border-teal-900/10 bg-gray-50">
-            <div className="flex flex-col gap-3 bg-gradient-to-r from-teal-900 to-teal-800 px-5 py-2.5 text-white sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/60 bg-white/10 text-white shadow-sm">
-                  <CheckSquare2 className="h-4 w-4" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-sm font-semibold">Actions à effectuer</h2>
-                  <p className="text-xs text-teal-50/90">Suivez les prochaines étapes du dossier</p>
-                </div>
-              </div>
-              <p className="w-fit shrink-0 rounded-md bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white ring-1 ring-white/10">
-                {pendingActionCount} action{pendingActionCount > 1 ? "s" : ""} restante{pendingActionCount > 1 ? "s" : ""}
-              </p>
-            </div>
-            <div className="relative divide-y divide-gray-200">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute bottom-7 left-[2.375rem] top-7 z-10 border-l border-dashed border-gray-300"
-              />
-              {hasSummaryToPrepare ? <SummaryPendingStatus /> : null}
-              {vehicleCheck.status === "SUMMARY_READY" ? (
-                <>
-                  {pendingPartOrderCount ? <PartOrderStatus count={pendingPartOrderCount} /> : null}
-                  {pendingOnSiteRepairCount ? (
-                    <OnSiteRepairStatus vehicleCheck={vehicleCheck} />
-                  ) : null}
-                  {hasPendingProviderDeposit || hasPendingVehicleRecovery ? (
-                    <RepairRequestStatus
-                      pendingPartOrderCount={pendingPartOrderCount}
-                      vehicleCheck={vehicleCheck}
-                      onRecoverVehicle={() => setRecoveredDialogOpen(true)}
-                      onSendRepairRequest={() => setEmailDialogOpen(true)}
-                    />
-                  ) : null}
-                </>
+        <div className="min-w-0 space-y-4">
+          {nextAction ? (
+            <section aria-labelledby="next-vehicle-action" className="rounded-lg border border-avis-blue/20 bg-white">
+              <h2 className="border-b border-avis-blue/12 bg-avis-blue-surface px-4 py-2.5 text-sm font-semibold text-avis-blue-dark" id="next-vehicle-action">
+                Prochaine action
+              </h2>
+              {nextAction.content}
+              {otherActions.length ? (
+                <details className="group border-t border-gray-100">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-gray-700">
+                    Autres actions disponibles
+                    <ChevronDown className="h-4 w-4 group-open:rotate-180" />
+                  </summary>
+                  <div className="divide-y divide-gray-100">
+                    {otherActions.map(({ id, content }) => <div key={id}>{content}</div>)}
+                  </div>
+                </details>
               ) : null}
+            </section>
+          ) : null}
+          {closure ? (
+            <div className="flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-900">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" />
+              <div>
+                <h2 className="text-sm font-semibold">{closure}</h2>
+                {vehicleCheck.publicShare?.vehicleRecoveredAt ? (
+                  <p className="mt-1 text-sm">Véhicule récupéré le {formatDate(vehicleCheck.publicShare.vehicleRecoveredAt)}.</p>
+                ) : null}
+              </div>
             </div>
-          </section>
-        ) : null}
+          ) : null}
 
-        {isClosedWithoutDamage ? (
-          <div className="border-t border-gray-200 px-5 py-4">
-            <NoDamageClosureStatus />
-          </div>
-        ) : null}
+          {displaysSummary ? (
+            <VehicleCheckSummarySelection key={vehicleCheck.id} vehicleCheck={vehicleCheck} onUpdated={setVehicleCheck} />
+          ) : (
+            <section className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-950">Dégâts relevés</h2>
+                  <p className="text-sm text-gray-600">{repairCount ? `${repairCount} dégât${repairCount > 1 ? "s" : ""}` : "Aucun dégât renseigné."}</p>
+                </div>
+                {vehicleCheck.status === "DRAFT" ? (
+                  <Button asChild><Link href={`/dashboard/vehicle-checks/${vehicleCheck.id}/edit`}>Reprendre le contrôle</Link></Button>
+                ) : null}
+              </div>
+              <RepairItemsTable vehicleCheck={vehicleCheck} onOperationalStatusUpdated={handleOperationalStatusUpdated} onPartOrderUpdated={handlePartOrderUpdated} />
+            </section>
+          )}
+        </div>
 
-      </section>
-
-      {displaysSummary ? <VehicleCheckSummarySelection key={vehicleCheck.id} vehicleCheck={vehicleCheck} onUpdated={setVehicleCheck} /> : null}
-
-      {!displaysSummary ? (
-        <section className="mt-6">
-          <div className="mb-3 flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-md bg-teal-50 text-teal-700">
-              <Wrench className="h-4 w-4" />
-            </div>
-            <div>
-              <h2 className="text-lg font-semibold text-gray-950">Reparations observees</h2>
-              <p className="text-sm text-gray-500">
-                {repairCount ? `${repairCount} reparation${repairCount > 1 ? "s" : ""} · Cliquez sur une ligne pour la mettre a jour.` : "Aucune reparation renseignee."}
-              </p>
-            </div>
-          </div>
-          <RepairItemsTable vehicleCheck={vehicleCheck} onOperationalStatusUpdated={handleOperationalStatusUpdated} onPartOrderUpdated={handlePartOrderUpdated} />
-        </section>
-      ) : null}
+      </div>
 
       {vehicleCheck.status === "SUMMARY_READY" && externalRepairCount > 0 ? (
         <RepairRequestEmailDialog open={emailDialogOpen} vehicleCheck={vehicleCheck} onOpenChange={setEmailDialogOpen} onSent={setVehicleCheck} />
@@ -233,7 +218,7 @@ function VehicleStickyHeader({
   }
 
   return (
-    <div className="sticky top-14 z-20 -mx-4 -mt-4 mb-4 border-b border-gray-200 bg-white/95 shadow-sm backdrop-blur md:top-16 md:-mx-6 md:-mt-6">
+    <div className="sticky top-0 z-20 -mx-4 -mt-4 mb-4 border-b border-gray-200 bg-white/95 shadow-sm backdrop-blur md:top-16 md:-mx-6 md:-mt-6">
       <div className="flex h-16 min-w-0 items-center gap-2 px-4 md:gap-3 md:px-6">
         <Button
           aria-label="Retour à la page précédente"
@@ -249,12 +234,12 @@ function VehicleStickyHeader({
 
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <p className="truncate text-base font-semibold text-gray-950">
+            <h1 className="truncate text-base font-semibold text-gray-950">
               {formattedLicensePlate}
-            </p>
+            </h1>
             <button
               aria-label={`Copier l'immatriculation ${formattedLicensePlate}`}
-              className="hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-teal-700 md:inline-flex"
+              className="hidden h-6 w-6 shrink-0 items-center justify-center rounded text-gray-400 transition-colors hover:bg-gray-100 hover:text-avis-blue md:inline-flex"
               title={isPlateCopied ? "Immatriculation copiée" : "Copier l'immatriculation"}
               type="button"
               onClick={() => void copyLicensePlate()}
@@ -277,10 +262,6 @@ function VehicleStickyHeader({
               </span>
             ) : null}
           </p>
-        </div>
-
-        <div className="hidden shrink-0 md:block">
-          <VehicleStickyProgress vehicleCheck={vehicleCheck} />
         </div>
 
         <VehicleCheckActions
@@ -311,92 +292,6 @@ function VehicleStickyHeader({
       {isInformationOpen ? (
         <VehicleInformationPanel vehicleCheck={vehicleCheck} />
       ) : null}
-    </div>
-  );
-}
-
-type StickyProgressState = "completed" | "current" | "pending";
-
-function VehicleStickyProgress({ vehicleCheck }: { vehicleCheck: VehicleCheck }) {
-  const selectedItems = (vehicleCheck.items ?? []).filter(
-    (item) => item.selectedForSummary && item.operationalStatus === "ACTIVE",
-  );
-  const onSiteItems = selectedItems.filter(
-    (item) => item.executionMode === "ON_SITE",
-  );
-  const externalItems = selectedItems.filter(
-    (item) => item.executionMode === "EXTERNAL_PROVIDER",
-  );
-  const onSiteCompletedCount = onSiteItems.filter((item) =>
-    Boolean(item.executionCompletedAt),
-  ).length;
-  const steps: Array<{ label: string; state: StickyProgressState }> = [];
-
-  if (onSiteItems.length) {
-    const isCompleted = onSiteCompletedCount === onSiteItems.length;
-    steps.push({
-      label: isCompleted
-        ? "Sur place terminée"
-        : `Sur place ${onSiteCompletedCount}/${onSiteItems.length}`,
-      state: isCompleted ? "completed" : "current",
-    });
-  }
-
-  if (externalItems.length) {
-    const isRecovered = Boolean(vehicleCheck.publicShare?.vehicleRecoveredAt);
-    const isWithProvider = Boolean(vehicleCheck.publicShare?.takenInChargeAt);
-    steps.push({
-      label: isRecovered
-        ? "Véhicule récupéré"
-        : isWithProvider
-          ? "Chez prestataire"
-          : "Dépôt à confirmer",
-      state: isRecovered
-        ? "completed"
-        : isWithProvider
-          ? "current"
-          : "pending",
-    });
-  }
-
-  if (!steps.length) {
-    const fallback = {
-      CANCELLED: { label: "Annulé", state: "pending" as const },
-      CLOSED_NO_DAMAGE: { label: "Terminé", state: "completed" as const },
-      COMPLETED: { label: "Terminé", state: "completed" as const },
-      DRAFT: { label: "Contrôle en cours", state: "current" as const },
-      SUMMARY_READY: { label: "Synthèse prête", state: "completed" as const },
-      TO_ANALYZE: { label: "À analyser", state: "current" as const },
-    }[vehicleCheck.status];
-    steps.push(fallback);
-  }
-
-  return (
-    <div className="flex items-center rounded-lg border border-gray-200 bg-gray-50 p-1">
-      {steps.map((step, index) => (
-        <div className="flex items-center" key={`${step.label}-${index}`}>
-          {index ? <span className="mx-1 h-px w-3 bg-gray-300" /> : null}
-          <span
-            className={[
-              "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-md px-2 text-xs font-semibold",
-              step.state === "completed"
-                ? "bg-emerald-100 text-emerald-800"
-                : step.state === "current"
-                  ? "bg-teal-700 text-white"
-                  : "bg-amber-100 text-amber-800",
-            ].join(" ")}
-          >
-            {step.state === "completed" ? (
-              <CheckCircle2 className="h-3.5 w-3.5" />
-            ) : (
-              <span
-                className={`h-2 w-2 rounded-full ${step.state === "current" ? "bg-white" : "bg-amber-500"}`}
-              />
-            )}
-            {step.label}
-          </span>
-        </div>
-      ))}
     </div>
   );
 }
@@ -471,7 +366,7 @@ function CompactInformation({
         {label}
       </p>
       <p
-        className={`truncate text-[11px] font-semibold leading-4 ${accent ? "text-teal-700" : "text-gray-900"}`}
+        className={`truncate text-[11px] font-semibold leading-4 ${accent ? "text-avis-blue" : "text-gray-900"}`}
         title={value}
       >
         {value}
@@ -480,354 +375,166 @@ function CompactInformation({
   );
 }
 
+type ProgressStep = {
+  title: string;
+  description: string;
+  state: "done" | "todo" | "skipped";
+  details?: Array<{ title: string; description: string }>;
+};
+
 function VehicleProgressStepper({ vehicleCheck }: { vehicleCheck: VehicleCheck }) {
-  const isClosedWithoutDamage = vehicleCheck.status === "CLOSED_NO_DAMAGE";
+  if (vehicleCheck.status === "CANCELLED") {
+    return (
+      <section aria-labelledby="vehicle-progress-heading" className="rounded-lg border border-slate-200 bg-white p-4">
+        <h2 className="text-sm font-semibold text-slate-950" id="vehicle-progress-heading">Avancement du dossier</h2>
+        <p className="mt-0.5 text-sm text-slate-600">Dossier annulé</p>
+      </section>
+    );
+  }
+
+  const isDraft = vehicleCheck.status === "DRAFT";
+  const closedWithoutWork = vehicleCheck.status === "CLOSED_NO_DAMAGE";
   const isCompleted = vehicleCheck.status === "COMPLETED";
-  const isFieldDone = vehicleCheck.status !== "DRAFT" || Boolean(vehicleCheck.fieldCompletedAt);
-  const isSummaryDone =
-    vehicleCheck.status === "SUMMARY_READY" ||
-    isClosedWithoutDamage ||
-    isCompleted ||
-    Boolean(vehicleCheck.summaryFinalizedAt);
-  const isWithProvider =
-    isCompleted || Boolean(vehicleCheck.publicShare?.takenInChargeAt);
-  const isRecovered = isCompleted || Boolean(vehicleCheck.publicShare?.vehicleRecoveredAt);
+  const summaryDone = vehicleCheck.status === "SUMMARY_READY" || closedWithoutWork || isCompleted;
+
   const selectedItems = (vehicleCheck.items ?? []).filter(
     (item) => item.selectedForSummary && item.operationalStatus === "ACTIVE",
   );
   const onSiteItems = selectedItems.filter((item) => item.executionMode === "ON_SITE");
-  const onSiteCount = onSiteItems.length;
-  const onSiteDoneCount = onSiteItems.filter((item) => Boolean(item.executionCompletedAt)).length;
+  const onSiteDone = onSiteItems.filter((item) => item.executionCompletedAt).length;
+  const hasParts = selectedItems.some((item) => item.partOrderRequired);
+  const partsToOrder = selectedItems.filter(
+    (item) => item.partOrderRequired && item.partOrderStatus === "TO_ORDER",
+  ).length;
   const externalCount = selectedItems.filter((item) => item.executionMode === "EXTERNAL_PROVIDER").length;
-  const hasExternalRepairs = externalCount > 0;
-  type InterventionBranch = {
-    detail?: string;
-    label: string;
-    status: string;
-    tone?: "info" | "success" | "warning";
-  };
-  const providerName = vehicleCheck.publicShare?.externalRepairContact
-    ? externalRepairContactLabel(vehicleCheck.publicShare.externalRepairContact)
-    : "";
-  const providerDepositStatus = isRecovered
-    ? "Véhicule récupéré"
-    : isWithProvider
-      ? "Dépôt confirmé"
-      : "Dépôt non confirmé";
-  const providerDepositTone: InterventionBranch["tone"] = isWithProvider ? "success" : "warning";
-  const interventionBranches: InterventionBranch[] | undefined =
-    !isClosedWithoutDamage && isSummaryDone
-      ? [
-          {
-            label: "Sur place",
-            status: onSiteCount
-              ? `${onSiteDoneCount}/${onSiteCount} terminée${onSiteCount > 1 ? "s" : ""}`
-              : "Aucune",
-            tone: onSiteCount
-              ? onSiteDoneCount === onSiteCount
-                ? "success"
-                : "warning"
-              : undefined,
-          },
-          {
-            detail: providerName || "Prestataire non renseigné",
-            label: "Chez prestataire",
-            status: externalCount
-              ? `${externalCount} réparation${externalCount > 1 ? "s" : ""} · ${providerDepositStatus}`
-              : "Aucune",
-            tone: externalCount ? providerDepositTone : undefined,
-          },
-        ]
-      : undefined;
-  const steps: Array<{
-    branches?: InterventionBranch[];
-    completed: boolean;
-    descriptionLines: string[];
-    label: string;
-    skipped?: boolean;
-  }> = [
+  const recovered = Boolean(vehicleCheck.publicShare?.vehicleRecoveredAt);
+  const deposited = recovered || Boolean(vehicleCheck.publicShare?.takenInChargeAt);
+  const hasProviderStage = externalCount > 0 || deposited;
+  const interventionsRequired = !closedWithoutWork && (onSiteItems.length > 0 || hasParts || hasProviderStage);
+  const interventionsDone = isCompleted || (
+    onSiteDone === onSiteItems.length && partsToOrder === 0 && (!hasProviderStage || deposited)
+  );
+
+  const provider = vehicleCheck.publicShare?.externalRepairContact;
+  const interventionDetails: NonNullable<ProgressStep["details"]> = [];
+  if (summaryDone && interventionsRequired) {
+    if (onSiteItems.length > 0) {
+      interventionDetails.push({
+        title: "Sur place",
+        description: `${onSiteDone}/${onSiteItems.length} terminée${onSiteItems.length > 1 ? "s" : ""}`,
+      });
+    }
+    if (hasParts) {
+      interventionDetails.push({
+        title: "Pièces",
+        description: partsToOrder ? `${partsToOrder} à commander` : "Commandées",
+      });
+    }
+    if (hasProviderStage) {
+      interventionDetails.push({
+        title: externalRepairContactLabel(provider) || "Chez le prestataire",
+        description: recovered ? "Véhicule récupéré" : deposited ? "Dépôt confirmé" : "Dépôt à confirmer",
+      });
+    }
+  }
+
+  const steps: ProgressStep[] = [
+    { title: "Contrôle", description: isDraft ? "En cours" : "Terminé", state: isDraft ? "todo" : "done" },
     {
-      completed: isFieldDone,
-      descriptionLines: [isFieldDone ? "Termine" : "En cours"],
-      label: "Controle",
+      title: "Synthèse",
+      description: closedWithoutWork ? "Aucune intervention retenue" : summaryDone ? "Validée" : isDraft ? "En attente" : "À préparer",
+      state: summaryDone ? "done" : "todo",
     },
     {
-      completed: isSummaryDone,
-      descriptionLines: [
-        isClosedWithoutDamage
-          ? "Aucune reparation retenue"
-          : isSummaryDone
-            ? "Validee"
-            : isFieldDone
-              ? "A realiser"
-              : "En attente",
-      ],
-      label: "Synthese",
+      title: "Interventions",
+      description: !summaryDone
+        ? "En attente"
+        : !interventionsRequired
+          ? "Non requises"
+          : interventionsDone
+            ? hasProviderStage && !recovered ? "Dépôt confirmé" : "Terminées"
+            : "À réaliser",
+      state: !summaryDone ? "todo" : !interventionsRequired ? "skipped" : interventionsDone ? "done" : "todo",
+      details: interventionDetails,
     },
     {
-      branches: interventionBranches,
-      completed: isClosedWithoutDamage || isCompleted,
-      descriptionLines: [isClosedWithoutDamage ? "Non requis" : "En attente"],
-      label: "Interventions",
-      skipped: isClosedWithoutDamage,
-    },
-    {
-      completed: isClosedWithoutDamage || !hasExternalRepairs || isRecovered,
-      descriptionLines: [
-        isClosedWithoutDamage
+      title: "Récupération",
+      description: !summaryDone
+        ? "À définir"
+        : !hasProviderStage
           ? "Non applicable"
-          : !hasExternalRepairs
-            ? "Non applicable"
-            : isRecovered
-              ? "Recupere"
-              : isWithProvider
-                ? "A recuperer"
-                : "En attente",
-      ],
-      label: "Recuperation",
-      skipped: isClosedWithoutDamage || !hasExternalRepairs,
+          : recovered
+            ? "Véhicule récupéré"
+            : isCompleted || closedWithoutWork
+              ? "Non renseignée"
+              : !deposited
+                ? "Après le dépôt"
+                : partsToOrder > 0 ? "Après la commande" : "À confirmer",
+      state: !summaryDone
+        ? "todo"
+        : !hasProviderStage
+          ? "skipped"
+          : recovered ? "done" : isCompleted || closedWithoutWork ? "skipped" : "todo",
     },
   ];
-  const completedCount = steps.filter((step) => step.completed).length;
-  const firstIncompleteStepIndex = steps.findIndex((step) => !step.completed);
-  const normalizedCurrentStepIndex = firstIncompleteStepIndex === -1 ? steps.length - 1 : firstIncompleteStepIndex;
-  const currentStep = steps[normalizedCurrentStepIndex];
-  const progressPercent = Math.round((completedCount / steps.length) * 100);
-  const stepCircleClassName = (step: (typeof steps)[number], index: number) => {
-    const isCurrent = index === normalizedCurrentStepIndex && !step.completed;
-    return step.skipped
-      ? "border-gray-200 bg-gray-100 text-gray-500"
-      : step.completed
-        ? "bg-teal-700 text-white"
-        : isCurrent
-          ? "border-amber-300 bg-amber-50 text-amber-700"
-          : "border-gray-200 bg-white text-gray-400";
-  };
-  const stepLabelClassName = (step: (typeof steps)[number], index: number) => {
-    const isCurrent = index === normalizedCurrentStepIndex && !step.completed;
-    return step.skipped
-      ? "text-gray-500"
-      : step.completed
-        ? "text-gray-950"
-        : isCurrent
-          ? "text-amber-800"
-          : "text-gray-500";
-  };
-  const desktopStepPositions = ["8%", "35%", "50%", "92%"];
+  const applicableSteps = steps.filter((step) => step.state !== "skipped");
+  const currentStep = applicableSteps.find((step) => step.state === "todo");
+  const progressPercent = Math.round(
+    100 * applicableSteps.filter((step) => step.state === "done").length / applicableSteps.length,
+  );
 
   return (
-    <div className="border-t border-gray-200 px-5 py-3">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+    <section aria-labelledby="vehicle-progress-heading" className="@container/progress rounded-lg border border-slate-200 bg-white p-4 sm:p-5">
+      <div className="mb-4 flex items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-gray-950">Avancement du dossier</p>
-          <p className="text-xs text-gray-500">
-            {isClosedWithoutDamage
-              ? "Dossier termine · Vehicule reste en station"
-              : isCompleted
-                ? "Dossier termine · Vehicule recupere"
-              : `Etape actuelle : ${currentStep.label}`}
+          <h2 className="text-sm font-semibold text-slate-950 sm:text-base" id="vehicle-progress-heading">Avancement du dossier</h2>
+          <p className="mt-0.5 text-sm text-slate-600">
+            {currentStep ? `Étape actuelle : ${currentStep.title}` : "Dossier terminé"}
           </p>
         </div>
-        <p className="rounded-md bg-gray-50 px-2.5 py-1 text-xs font-semibold text-gray-700">{progressPercent}%</p>
+        <span className="shrink-0 rounded-md bg-avis-blue-surface px-2.5 py-1 text-sm font-semibold tabular-nums text-avis-blue">
+          {progressPercent} %<span className="sr-only"> des étapes terminées</span>
+        </span>
       </div>
-      <div className="relative lg:hidden">
-        <div className="relative grid gap-3">
-          {steps.map((step, index) => (
-            <div className="flex min-w-0 items-start gap-2" key={step.label}>
-              <div className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${stepCircleClassName(step, index)}`}>
-                {step.skipped ? (
-                  <Minus className="h-4 w-4" />
-                ) : step.completed ? (
-                  <CheckCircle2 className="h-4 w-4" />
-                ) : (
-                  index + 1
-                )}
-              </div>
-              <div className="min-w-0">
-                <p className={`truncate text-xs font-semibold ${stepLabelClassName(step, index)}`}>{step.label}</p>
-                {step.branches?.length ? (
-                  <div className="relative mt-2 space-y-2 pl-4 text-left">
-                    <span className="absolute bottom-2 left-0 top-2 w-px bg-gray-300" aria-hidden="true" />
-                    {step.branches.map((branch) => (
-                      <div
-                        className={[
-                          "relative rounded-md border px-2.5 py-1.5",
-                          branch.tone === "success"
-                            ? "border-emerald-300 bg-emerald-50"
-                            : branch.tone === "warning"
-                              ? "border-amber-300 bg-amber-50"
-                              : branch.tone === "info"
-                                ? "border-blue-300 bg-blue-50"
-                                : "border-gray-200 bg-gray-50",
-                        ].join(" ")}
-                        key={branch.label}
-                      >
-                        <span className="absolute -left-4 top-2 h-px w-3 bg-gray-300" aria-hidden="true" />
-                        <p className="whitespace-nowrap text-xs font-semibold text-gray-800">{branch.label}</p>
-                        {branch.detail ? <p className="max-w-56 truncate text-[11px] text-gray-500">{branch.detail}</p> : null}
-                        <p
-                          className={[
-                            "mt-0.5 max-w-56 text-[11px] font-medium",
-                            branch.tone === "success"
-                              ? "text-emerald-800"
-                              : branch.tone === "warning"
-                                ? "text-amber-900"
-                                : branch.tone === "info"
-                                  ? "text-blue-800"
-                                  : "text-gray-500",
-                          ].join(" ")}
-                        >
-                          {branch.status}
-                        </p>
+      <ol className="grid gap-3 @3xl/progress:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.6fr)_minmax(0,1fr)] @3xl/progress:gap-4">
+        {steps.map((step, index) => {
+          const isCurrent = step === currentStep;
+          const isDone = step.state === "done";
+          const isSkipped = step.state === "skipped";
+
+          return (
+            <li
+              aria-current={isCurrent ? "step" : undefined}
+              className="relative isolate flex min-w-0 items-start gap-2.5 before:absolute before:top-4 before:-bottom-5 before:left-4 before:-z-10 before:w-px before:bg-slate-200 last:before:hidden @3xl/progress:flex-col @3xl/progress:before:bottom-auto @3xl/progress:before:-right-8 @3xl/progress:before:h-px @3xl/progress:before:w-auto"
+              key={step.title}
+            >
+              <span aria-hidden="true" className={cn(
+                "flex size-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold",
+                isDone ? "border-avis-blue bg-avis-blue text-white"
+                  : isCurrent ? "border-avis-blue bg-avis-blue-surface text-avis-blue"
+                    : isSkipped ? "border-slate-200 bg-slate-100 text-slate-500" : "border-slate-200 bg-white text-slate-500",
+              )}>
+                {isDone ? <Check className="size-4" /> : isSkipped ? <Minus className="size-4" /> : index + 1}
+              </span>
+              <div className="min-w-0 text-sm">
+                <p className={cn("font-semibold", isCurrent ? "text-avis-blue" : isDone ? "text-slate-950" : "text-slate-600")}>{step.title}</p>
+                <p className="text-xs text-slate-600">{step.description}</p>
+                {step.details?.length ? (
+                  <dl className="mt-2 space-y-1.5 border-l border-avis-blue/20 pl-2.5 text-xs">
+                    {step.details.map((detail) => (
+                      <div key={detail.title}>
+                        <dt className="font-medium text-slate-800">{detail.title}</dt>
+                        <dd className="text-slate-600">{detail.description}</dd>
                       </div>
                     ))}
-                  </div>
-                ) : (
-                  <div className="mt-0.5 space-y-0.5">
-                    {step.descriptionLines.map((descriptionLine) => (
-                      <p className="whitespace-nowrap text-xs text-gray-500" key={descriptionLine}>{descriptionLine}</p>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {interventionBranches?.length ? (
-        <div className="relative hidden min-h-28 lg:block">
-          <svg
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-28 w-full overflow-visible"
-            preserveAspectRatio="none"
-            viewBox="0 0 100 112"
-          >
-            <path d="M 2 52 H 58" fill="none" stroke="#0f766e" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-            <path
-              d="M 58 52 V 22 H 80 V 52"
-              fill="none"
-              stroke={onSiteCount ? (onSiteDoneCount === onSiteCount ? "#0f766e" : "#f59e0b") : "#d1d5db"}
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d="M 58 52 V 82 H 80 V 52"
-              fill="none"
-              stroke={externalCount ? (isWithProvider ? "#0f766e" : "#f59e0b") : "#d1d5db"}
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d="M 80 52 H 98"
-              fill="none"
-              stroke={isRecovered ? "#0f766e" : isWithProvider ? "#f59e0b" : "#d1d5db"}
-              strokeWidth="2"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          {steps.map((step, index) => (
-            <div
-              className="absolute top-9 z-10 flex -translate-x-1/2 flex-col items-center text-center"
-              key={step.label}
-              style={{ left: desktopStepPositions[index] }}
-            >
-              <div className={`flex h-7 w-7 items-center justify-center rounded-full border text-[11px] font-semibold ${stepCircleClassName(step, index)}`}>
-                {step.skipped ? (
-                  <Minus className="h-3.5 w-3.5" />
-                ) : step.completed ? (
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                ) : (
-                  index + 1
-                )}
-              </div>
-              <div className="mt-1 min-w-0">
-                <p className={`whitespace-nowrap text-[11px] font-semibold ${stepLabelClassName(step, index)}`}>{step.label}</p>
-                {index !== 2 ? (
-                  <div className="mt-0.5">
-                    {step.descriptionLines.map((descriptionLine) => (
-                      <p className="whitespace-nowrap text-[11px] text-gray-500" key={descriptionLine}>{descriptionLine}</p>
-                    ))}
-                  </div>
+                  </dl>
                 ) : null}
               </div>
-            </div>
-          ))}
-          {interventionBranches.map((branch, branchIndex) => (
-            <div
-              className={[
-                "absolute left-[69%] z-20 min-w-36 max-w-48 -translate-x-1/2 -translate-y-1/2 rounded-md border px-2 py-1 text-left shadow-sm",
-                branch.tone === "success"
-                  ? "border-emerald-300 bg-emerald-50 shadow-emerald-100"
-                  : branch.tone === "warning"
-                    ? "border-amber-300 bg-amber-50 shadow-amber-100"
-                    : branch.tone === "info"
-                      ? "border-blue-300 bg-blue-50 shadow-blue-100"
-                      : "border-gray-200 bg-white",
-              ].join(" ")}
-              key={branch.label}
-              style={{ top: branchIndex === 0 ? 22 : 82 }}
-            >
-              <p className="whitespace-nowrap text-[11px] font-semibold text-gray-800">{branch.label}</p>
-              {branch.detail ? <p className="truncate text-[10px] text-gray-500">{branch.detail}</p> : null}
-              <p
-                className={[
-                  "mt-0.5 text-[10px] font-medium",
-                  branch.tone === "success"
-                    ? "text-emerald-800"
-                    : branch.tone === "warning"
-                      ? "text-amber-900"
-                      : branch.tone === "info"
-                        ? "text-blue-800"
-                        : "text-gray-500",
-                ].join(" ")}
-              >
-                {branch.status}
-              </p>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="relative hidden lg:block">
-          <div className="absolute left-4 right-4 top-4 h-px bg-gray-200" />
-          <div className="relative grid grid-cols-4 gap-3">
-            {steps.map((step, index) => (
-              <div className="flex min-w-0 flex-col items-center text-center" key={step.label}>
-                <div className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${stepCircleClassName(step, index)}`}>
-                  {step.skipped ? (
-                    <Minus className="h-4 w-4" />
-                  ) : step.completed ? (
-                    <CheckCircle2 className="h-4 w-4" />
-                  ) : (
-                    index + 1
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className={`truncate text-xs font-semibold ${stepLabelClassName(step, index)}`}>{step.label}</p>
-                  <div className="mt-0.5 space-y-0.5">
-                    {step.descriptionLines.map((descriptionLine) => (
-                      <p className="whitespace-nowrap text-xs text-gray-500" key={descriptionLine}>{descriptionLine}</p>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function NoDamageClosureStatus() {
-  return (
-    <div className="rounded-md border border-emerald-100 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-      <p className="font-semibold">Controle termine</p>
-      <p className="mt-0.5">
-        Le vehicule est reste en station. Aucun prestataire ni aucune
-        recuperation ne sont necessaires.
-      </p>
-    </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 }
 
@@ -882,10 +589,10 @@ function OnSiteRepairStatus({ vehicleCheck }: { vehicleCheck: VehicleCheck }) {
           size="sm"
           type="button"
           variant="outline"
-          onClick={() => document.getElementById("summary-selection")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          onClick={() => goToRepair(onSiteItems.find((item) => !item.executionCompletedAt)?.id)}
         >
           <Wrench className="h-4 w-4" />
-          Voir la liste
+          Voir les interventions
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
@@ -893,7 +600,7 @@ function OnSiteRepairStatus({ vehicleCheck }: { vehicleCheck: VehicleCheck }) {
   );
 }
 
-function PartOrderStatus({ count }: { count: number }) {
+function PartOrderStatus({ count, itemId }: { count: number; itemId: string }) {
   return (
     <div className={actionCardClassName}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -915,15 +622,21 @@ function PartOrderStatus({ count }: { count: number }) {
           size="sm"
           type="button"
           variant="outline"
-          onClick={() => document.getElementById("summary-selection")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          onClick={() => goToRepair(itemId)}
         >
           <Package className="h-4 w-4" />
-          Voir la liste
+          Voir les pièces à commander
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
     </div>
   );
+}
+
+function goToRepair(itemId?: string) {
+  const target = document.getElementById(itemId ? `repair-item-${itemId}` : "summary-selection");
+  target?.scrollIntoView({ block: "start" });
+  target?.focus({ preventScroll: true });
 }
 
 function RepairRequestStatus({
@@ -951,7 +664,7 @@ function RepairRequestStatus({
       <div className={actionCardClassName}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-3">
-            <span className={actionStepIconClassName("bg-blue-50 text-blue-700")}>
+            <span className={actionStepIconClassName("bg-avis-blue-surface text-avis-blue")}>
               <CarFront className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -960,7 +673,7 @@ function RepairRequestStatus({
                 {providerLabel ? `Récupérer le véhicule chez ${providerLabel}` : "Récupérer le véhicule chez le prestataire"}
               </p>
               <p className={actionStatusClassName(pendingPartOrderCount ? "amber" : "blue")}>
-                <span className={`h-1.5 w-1.5 rounded-full ${pendingPartOrderCount ? "bg-amber-500" : "bg-blue-500"}`} />
+                <span className={`h-1.5 w-1.5 rounded-full ${pendingPartOrderCount ? "bg-amber-500" : "bg-avis-blue"}`} />
                 {pendingPartOrderCount
                   ? `${pendingPartOrderCount} pièce${pendingPartOrderCount > 1 ? "s" : ""} à commander avant la récupération`
                   : providerLabel
@@ -990,14 +703,14 @@ function RepairRequestStatus({
     <div className={actionCardClassName}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-3">
-          <div className={actionStepIconClassName("bg-teal-50 text-teal-700")}>
+          <div className={actionStepIconClassName("bg-avis-blue-surface text-avis-blue")}>
             <CarFront className="h-4 w-4" />
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-gray-950">Prestataire</p>
             <p className="text-xs text-gray-600">Coordonner le dépôt avec le prestataire</p>
-            <p className={actionStatusClassName("teal")}>
-              <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+            <p className={actionStatusClassName("blue")}>
+              <span className="h-1.5 w-1.5 rounded-full bg-avis-blue" />
               Dépôt à confirmer · {externalRepairCount} réparation
               {externalRepairCount > 1 ? "s" : ""}
             </p>
@@ -1005,40 +718,7 @@ function RepairRequestStatus({
         </div>
         <Button className={actionButtonClassName} size="sm" type="button" onClick={onSendRepairRequest}>
           <CarFront className="h-4 w-4" />
-          Confirmer le dépôt
-          <ChevronRight className="h-4 w-4" />
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function SummaryPendingStatus() {
-  return (
-    <div className={actionCardClassName}>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className={actionStepIconClassName("bg-amber-50 text-amber-700")}>
-            <CheckSquare2 className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <p className="font-semibold text-gray-950">Synthèse</p>
-            <p className="text-xs text-gray-600">Vérifier et valider la sélection des réparations</p>
-            <p className={actionStatusClassName("amber")}>
-              <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
-              Synthèse à préparer
-            </p>
-          </div>
-        </div>
-        <Button
-          className={actionButtonClassName}
-          size="sm"
-          type="button"
-          variant="outline"
-          onClick={() => document.getElementById("summary-selection")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-        >
-          <CheckSquare2 className="h-4 w-4" />
-          Préparer
+          Confirmer le dépôt et envoyer le dossier
           <ChevronRight className="h-4 w-4" />
         </Button>
       </div>
@@ -1057,14 +737,13 @@ const actionButtonClassName =
   "ml-12 h-8 w-[calc(100%-3rem)] shrink-0 px-3 sm:ml-0 sm:w-auto";
 
 function actionStatusClassName(
-  tone: "amber" | "blue" | "emerald" | "orange" | "teal",
+  tone: "amber" | "blue" | "emerald" | "orange",
 ) {
   const toneClassName = {
     amber: "bg-amber-50 text-amber-800",
-    blue: "bg-blue-50 text-blue-800",
+    blue: "bg-avis-blue-surface text-avis-blue",
     emerald: "bg-emerald-50 text-emerald-800",
     orange: "bg-orange-50 text-orange-700",
-    teal: "bg-teal-50 text-teal-800",
   }[tone];
 
   return `mt-1 flex w-fit items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${toneClassName}`;

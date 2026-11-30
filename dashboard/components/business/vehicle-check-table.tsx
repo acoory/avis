@@ -77,7 +77,7 @@ export function VehicleCheckTable({
             cell: (check) => (
               <div className="min-w-0">
                 <Link
-                  className="font-semibold text-teal-700 underline-offset-4 hover:underline"
+                  className="font-semibold text-avis-blue underline-offset-4 hover:underline"
                   href={`/dashboard/vehicle-checks/${check.id}`}
                 >
                   {check.checkNumber}
@@ -192,7 +192,7 @@ export function VehicleCheckTable({
                       check.licensePlateCountry,
                       check.licensePlateRaw,
                     )} comme recupere`}
-                    className="h-9 w-9 border-blue-200 px-0 text-blue-700 hover:bg-blue-50 hover:text-blue-800"
+                    className="h-9 w-9 border-avis-blue/20 px-0 text-avis-blue hover:bg-avis-blue-surface hover:text-avis-blue"
                     size="sm"
                     title="Marquer recupere"
                     type="button"
@@ -204,7 +204,7 @@ export function VehicleCheckTable({
                 ) : null}
                 <Button
                   asChild
-                  className="h-9 w-9 border-teal-200 px-0 text-teal-700 hover:bg-teal-50 hover:text-teal-800"
+                  className="h-9 w-9 border-avis-blue/20 px-0 text-avis-blue hover:bg-avis-blue-surface hover:text-avis-blue"
                   size="sm"
                   title="Detail"
                   variant="outline"
@@ -274,7 +274,6 @@ function VehicleCheckMobileCard({
 }) {
   const canRecover = Boolean(
     check.status === "SUMMARY_READY" &&
-      hasExternalProviderRepairs(check) &&
       check.publicShare &&
       check.publicShare.takenInChargeAt &&
       !check.publicShare.vehicleRecoveredAt,
@@ -290,7 +289,7 @@ function VehicleCheckMobileCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <Link
-            className="block truncate text-base font-bold text-teal-700 underline-offset-4 hover:underline"
+            className="block truncate text-base font-bold text-avis-blue underline-offset-4 hover:underline"
             href={`/dashboard/vehicle-checks/${check.id}`}
           >
             {vehicleLabel}
@@ -319,12 +318,12 @@ function VehicleCheckMobileCard({
 
       <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
         {canRecover ? (
-          <Button className="h-9 flex-1 border-blue-200 text-blue-700 hover:bg-blue-50" size="sm" type="button" variant="outline" onClick={onRecover}>
+          <Button className="h-9 flex-1 border-avis-blue/20 text-avis-blue hover:bg-avis-blue-surface" size="sm" type="button" variant="outline" onClick={onRecover}>
             <CheckCircle2 className="h-4 w-4" />
             Recuperer
           </Button>
         ) : null}
-        <Button asChild className="h-9 flex-1 border-teal-200 text-teal-700 hover:bg-teal-50" size="sm" variant="outline">
+        <Button asChild className="h-9 flex-1 border-avis-blue/20 text-avis-blue hover:bg-avis-blue-surface" size="sm" variant="outline">
           <Link href={`/dashboard/vehicle-checks/${check.id}`}>
             <Eye className="h-4 w-4" />
             Detail
@@ -411,13 +410,6 @@ export function RepairItemsTable({
             ),
             sortValue: (item) => item.repairType.name,
             searchValue: (item) => `${item.repairType.name} ${item.vehiclePart.name}`,
-          },
-          {
-            id: "quantity",
-            header: "Quantite",
-            cell: (item) => item.quantity,
-            sortValue: (item) => item.quantity,
-            searchValue: (item) => item.quantity,
           },
           {
             id: "decisionStatus",
@@ -534,7 +526,7 @@ function PublicShareStatusBadge({ vehicleCheck }: { vehicleCheck: VehicleCheck }
 
   if (
     vehicleCheck.status === "CLOSED_NO_DAMAGE" ||
-    ((vehicleCheck.status === "SUMMARY_READY" || vehicleCheck.status === "COMPLETED") && !hasExternalRepairs)
+    ((vehicleCheck.status === "SUMMARY_READY" || vehicleCheck.status === "COMPLETED") && !hasExternalRepairs && !share?.takenInChargeAt)
   ) {
     return <Badge variant="outline">Non requis</Badge>;
   }
@@ -546,7 +538,7 @@ function PublicShareStatusBadge({ vehicleCheck }: { vehicleCheck: VehicleCheck }
   if (share.vehicleRecoveredAt) {
     return (
       <div className="space-y-1">
-        <Badge className="bg-blue-50 text-blue-700">Recupere</Badge>
+        <Badge className="bg-avis-blue-surface text-avis-blue">Recupere</Badge>
         <p className="text-xs font-medium text-gray-500">{formatShortDateTime(share.vehicleRecoveredAt)}</p>
         {share.externalRepairContact ? (
           <p className="max-w-40 truncate text-xs font-medium text-gray-500" title={externalRepairContactLabel(share.externalRepairContact)}>
@@ -662,13 +654,13 @@ function OperationalStatusCell({
 
   return (
     <button
-      className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-left shadow-sm transition hover:border-teal-600 hover:bg-teal-50"
+      className="inline-flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-left shadow-sm transition hover:border-avis-blue hover:bg-avis-blue-surface"
       title="Modifier le statut de la réparation"
       type="button"
       onClick={onOpen}
     >
       <OperationalStatusBadge status={item.operationalStatus} />
-      <span className="inline-flex items-center gap-1 text-xs font-medium text-teal-700">
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-avis-blue">
         <Pencil className="h-3.5 w-3.5" />
         Modifier
       </span>
@@ -715,7 +707,7 @@ function RepairItemOpenButton({
 
   return (
     <button
-      className="text-left font-medium text-gray-950 underline-offset-4 hover:text-teal-700 hover:underline"
+      className="text-left font-medium text-gray-950 underline-offset-4 hover:text-avis-blue hover:underline"
       type="button"
       onClick={onClick}
     >
@@ -851,7 +843,7 @@ function RepairStatusSheet({
                     className={[
                       "rounded-md border p-3 text-left transition",
                       isSelected
-                        ? "border-teal-700 bg-teal-50 text-teal-950"
+                        ? "border-avis-blue bg-avis-blue-surface text-avis-blue-dark"
                         : "border-gray-200 bg-white text-gray-700 hover:border-gray-300",
                     ].join(" ")}
                     key={option.value}

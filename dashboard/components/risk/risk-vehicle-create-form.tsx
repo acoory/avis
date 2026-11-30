@@ -407,21 +407,21 @@ export function RiskVehicleCreateForm() {
                     </p>
                   )}
 
-                  <div className="rounded-lg border border-teal-100 bg-teal-50/70 p-3">
+                  <div className="rounded-lg border border-avis-blue/12 bg-avis-blue-surface/70 p-3">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input
                         checked={rememberPreferences}
-                        className="mt-0.5 h-4 w-4 accent-teal-700"
+                        className="mt-0.5 h-4 w-4 accent-avis-blue"
                         type="checkbox"
                         onChange={(event) =>
                           setRememberPreferences(event.target.checked)
                         }
                       />
                       <span>
-                        <span className="block text-sm font-medium text-teal-950">
+                        <span className="block text-sm font-medium text-avis-blue-dark">
                           Mémoriser mes choix
                         </span>
-                        <span className="mt-0.5 block text-xs leading-5 text-teal-800">
+                        <span className="mt-0.5 block text-xs leading-5 text-avis-blue">
                           L’agence, le constructeur et les personnes seront
                           préremplis au prochain dossier sur cet appareil.
                         </span>
@@ -429,7 +429,7 @@ export function RiskVehicleCreateForm() {
                     </label>
                     {hasStoredPreferences ? (
                       <button
-                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-teal-800 underline-offset-2 hover:underline"
+                        className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-avis-blue underline-offset-2 hover:underline"
                         type="button"
                         onClick={resetPreferences}
                       >
@@ -539,7 +539,7 @@ function StepButton({
       className={cn(
         "min-w-0 rounded-lg border p-3 text-left transition",
         active
-          ? "border-teal-700 bg-teal-50 shadow-sm"
+          ? "border-avis-blue bg-avis-blue-surface shadow-sm"
           : "border-gray-200 bg-white hover:border-gray-300",
       )}
       type="button"
@@ -549,7 +549,7 @@ function StepButton({
         <span
           className={cn(
             "flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
-            active ? "bg-teal-700 text-white" : "bg-gray-100 text-gray-500",
+            active ? "bg-avis-blue text-white" : "bg-gray-100 text-gray-500",
           )}
         >
           {icon}

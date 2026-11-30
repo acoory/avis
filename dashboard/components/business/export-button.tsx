@@ -13,11 +13,13 @@ type ExportButtonProps = {
   dateRange?: { dateFrom?: string; dateTo?: string };
   selectedCollaboratorId?: string;
   onCollaboratorChange?: (collaboratorId: string) => void;
+  kpiVariant?: "default" | "outline";
   withCollaboratorFilter?: boolean;
 };
 
 export function ExportButton({
   dateRange,
+  kpiVariant = "default",
   onCollaboratorChange,
   selectedCollaboratorId,
   withCollaboratorFilter = false,
@@ -76,6 +78,7 @@ export function ExportButton({
       <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
         {canSelectCollaborator ? (
           <select
+            aria-label="Filtrer par collaborateur"
             className="col-span-2 h-9 min-w-0 rounded-md border border-gray-200 bg-white px-2 text-xs font-medium text-gray-900 shadow-sm sm:col-span-1 sm:w-56 sm:text-sm"
             value={collaboratorId}
             onChange={(event) => {
@@ -104,6 +107,7 @@ export function ExportButton({
         <Button
           className="h-9 min-w-0 px-2 text-xs sm:px-3 sm:text-sm"
           type="button"
+          variant={kpiVariant}
           onClick={() => setCustomExportOpen(true)}
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />

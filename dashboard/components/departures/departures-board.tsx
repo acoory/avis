@@ -199,7 +199,7 @@ export function DeparturesBoard({ wall = false }: { wall?: boolean }) {
                 onClick={() => setFilter(value)}
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-xs font-semibold",
-                  filter === value ? "border-teal-700 bg-teal-50 text-teal-800" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
+                  filter === value ? "border-avis-blue bg-avis-blue-surface text-avis-blue" : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
                 )}
               >
                 {label}

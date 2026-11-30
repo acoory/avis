@@ -48,7 +48,7 @@ export function CommercialGallery({
                 <div key={item.id}>
                   <button
                     type="button"
-                    className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-left hover:border-teal-500"
+                    className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white text-left hover:border-avis-blue"
                     onClick={() => setIndex(items.indexOf(item))}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -63,7 +63,7 @@ export function CommercialGallery({
                     </span>
                   </button>
                   <a
-                    className="mt-1 inline-block text-xs text-teal-700 underline"
+                    className="mt-1 inline-block text-xs text-avis-blue underline"
                     href={item.downloadUrl}
                   >
                     Télécharger la photo

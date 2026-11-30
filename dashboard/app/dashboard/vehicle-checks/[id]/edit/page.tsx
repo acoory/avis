@@ -7,16 +7,16 @@ import { LoadingScreen } from "@/components/dashboard/loading-screen";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { formatLicensePlate } from "@/lib/format";
 import { businessService } from "@/services/business.service";
-import { VehicleCheck } from "@/types/business";
+import { VehicleCheckEditData } from "@/types/business";
 
 export default function EditVehicleCheckPage() {
   const params = useParams<{ id: string }>();
-  const [vehicleCheck, setVehicleCheck] = useState<VehicleCheck | null>(null);
+  const [vehicleCheck, setVehicleCheck] = useState<VehicleCheckEditData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     void businessService
-      .vehicleCheck(params.id)
+      .vehicleCheckEditData(params.id)
       .then(setVehicleCheck)
       .finally(() => setIsLoading(false));
   }, [params.id]);

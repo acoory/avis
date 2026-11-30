@@ -96,23 +96,16 @@ export class RepairDecisionService {
     })
       ? await this.ensureUnknownVehiclePart()
       : null;
-    const vehiclePartIds = [
-      ...new Set(
-        items
-          .map((item) => item.vehiclePartId)
-          .filter((vehiclePartId): vehiclePartId is string => Boolean(vehiclePartId)),
-      ),
-    ];
+    const vehiclePartIds = new Set(
+      items.map((item) => item.vehiclePartId).filter((id): id is string => Boolean(id)),
+    );
+    if (unknownVehiclePart) vehiclePartIds.add(unknownVehiclePart.id);
+
     const vehicleParts = await this.prisma.vehiclePart.findMany({
-      where: {
-        id: {
-          in: unknownVehiclePart ? [...vehiclePartIds, unknownVehiclePart.id] : vehiclePartIds,
-        },
-        isActive: true,
-      },
+      where: { id: { in: [...vehiclePartIds] }, isActive: true },
     });
 
-    if (vehicleParts.length !== vehiclePartIds.length + (unknownVehiclePart ? 1 : 0)) {
+    if (vehicleParts.length !== vehiclePartIds.size) {
       throw new NotFoundException('One or more vehicle parts were not found');
     }
 

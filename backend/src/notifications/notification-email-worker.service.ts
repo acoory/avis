@@ -1,3 +1,4 @@
+import { AVIS_BLUE, AVIS_BLUE_SURFACE } from '../common/brand-colors';
 import {
   Injectable,
   Logger,
@@ -194,8 +195,8 @@ export class NotificationEmailWorkerService
   ) {
     const text = `${email.text}\n\nVOTRE CODE PERSONNEL PERMANENT\n${personalAccessCode}\nCe code reste identique pour toutes vos demandes.`;
     const codeBlock = [
-      '<div style="margin:18px 0 0;padding:16px;text-align:center;background:#f0fdfa;border:2px solid #0f766e;border-radius:10px">',
-      '<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f766e">Votre code personnel permanent</p>',
+      `<div style="margin:18px 0 0;padding:16px;text-align:center;background:${AVIS_BLUE_SURFACE};border:2px solid ${AVIS_BLUE};border-radius:10px">`,
+      `<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${AVIS_BLUE}">Votre code personnel permanent</p>`,
       `<p style="margin:0;font-family:Arial,sans-serif;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:4px;color:#0f172a">${this.escapeHtml(personalAccessCode)}</p>`,
       '<p style="margin:8px 0 0;font-size:11px;color:#64748b">Ce code reste identique pour toutes vos demandes.</p>',
       '</div>',

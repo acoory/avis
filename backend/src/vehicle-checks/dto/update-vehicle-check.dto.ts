@@ -16,7 +16,17 @@ import {
 } from 'class-validator';
 import { RepairDecisionItemDto } from '../../repair-decisions/dto/repair-decision-item.dto';
 
+class UpdateVehicleCheckItemDto extends RepairDecisionItemDto {
+  @IsOptional()
+  @IsUUID()
+  id?: string | null;
+}
+
 export class UpdateVehicleCheckDto {
+  @IsOptional()
+  @IsDateString()
+  expectedUpdatedAt?: string;
+
   @IsOptional()
   @IsUUID()
   agencyId?: string;
@@ -68,6 +78,6 @@ export class UpdateVehicleCheckDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => RepairDecisionItemDto)
-  items?: RepairDecisionItemDto[];
+  @Type(() => UpdateVehicleCheckItemDto)
+  items?: UpdateVehicleCheckItemDto[];
 }

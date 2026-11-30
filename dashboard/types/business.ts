@@ -249,6 +249,33 @@ export type VehicleCheckSearchResult = Pick<
   vehicleModel?: Pick<VehicleModel, "id" | "name"> | null;
 };
 
+export type VehicleCheckEditData = Pick<
+  VehicleCheck,
+  | "id"
+  | "checkNumber"
+  | "status"
+  | "licensePlate"
+  | "licensePlateRaw"
+  | "licensePlateCountry"
+  | "licensePlateRecognitionConfidence"
+  | "checkDate"
+  | "city"
+  | "notes"
+> & {
+  updatedAt: string;
+  agencyId: string;
+  manufacturerId: string;
+  items: Array<{
+    id: string;
+    repairTypeId: string;
+    vehiclePartId: string;
+    quantity: number;
+    comment: string | null;
+    partOrderRequired: boolean;
+    photos: DamagePhoto[];
+  }>;
+};
+
 export type VehicleCheckListStats = {
   completedCount: number;
   draftCount: number;
@@ -276,52 +303,6 @@ export type RepairDecisionInputItem = {
   comment?: string;
   partOrderRequired?: boolean;
   photos?: DamagePhoto[];
-};
-
-export type RepairDecisionPreview = {
-  manufacturerId: string;
-  manufacturerName: string;
-  constructorAllowanceAmount: string;
-  totalInternalSavingAmount: string;
-  totalInternalCost: string;
-  allowanceDifferenceAmount: string;
-  decisionSummary: string;
-  alerts: string[];
-  items: Array<{
-    repairTypeId: string;
-    repairTypeCode: string;
-    repairTypeName: string;
-    vehiclePartId: string;
-    vehiclePartCode: string;
-    vehiclePartName: string;
-    quantity: number;
-    unitInternalSavingAmount: string;
-    totalInternalSavingAmount: string;
-    unitInternalCost: string;
-    totalInternalCost: string;
-    decisionStatus: RepairDecisionStatus;
-    decisionMessage: string;
-    comment?: string;
-    partOrderRequired: boolean;
-  }>;
-  missingMandatoryRepairTypes: Array<{
-    repairTypeId: string;
-    repairTypeCode: string;
-    repairTypeName: string;
-    vehiclePartId?: string | null;
-    vehiclePartCode?: string | null;
-    vehiclePartName?: string | null;
-    message: string;
-  }>;
-  recommendedRepairTypes?: Array<{
-    repairTypeId: string;
-    repairTypeCode: string;
-    repairTypeName: string;
-    vehiclePartId?: string | null;
-    vehiclePartCode?: string | null;
-    vehiclePartName?: string | null;
-    message: string;
-  }>;
 };
 
 export type VehicleCheckItem = NonNullable<VehicleCheck["items"]>[number];
@@ -409,6 +390,11 @@ export type CreateVehicleCheckPayload = {
   city: string;
   notes?: string;
   items: RepairDecisionInputItem[];
+};
+
+export type UpdateVehicleCheckPayload = Omit<CreateVehicleCheckPayload, "items"> & {
+  expectedUpdatedAt: string;
+  items: Array<RepairDecisionInputItem & { id: string | null }>;
 };
 
 export type DashboardSummary = {

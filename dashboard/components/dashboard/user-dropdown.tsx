@@ -40,7 +40,7 @@ export function UserDropdown() {
             {user?.firstName} {user?.lastName}
           </p>
           <p className="text-xs text-gray-500">{user?.email}</p>
-          <p className="mt-1 text-xs font-medium text-teal-700">{user?.role}</p>
+          <p className="mt-1 text-xs font-medium text-avis-blue">{user?.role}</p>
         </div>
         <DropdownMenuSeparator className="my-1 h-px bg-gray-200" />
         <DropdownMenuItem onClick={handleLogout}>

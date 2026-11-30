@@ -15,6 +15,8 @@ export function DashboardLayout({ children }: PropsWithChildren) {
   const pathname = usePathname();
   const isPrintPage = pathname?.includes("/print");
   const isWallPage = pathname?.includes("/departures/wall");
+  const isDashboardHome = pathname === "/dashboard";
+  const isVehicleCheckDetails = /^\/dashboard\/vehicle-checks\/(?!new$)[^/]+$/.test(pathname ?? "");
 
   return (
     <ProtectedRoute>
@@ -22,9 +24,11 @@ export function DashboardLayout({ children }: PropsWithChildren) {
       {!isPrintPage && !isWallPage ? (
         <div className="flex min-h-screen bg-gray-50">
           <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
-          <div className="flex min-w-0 flex-1 flex-col">
-            <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-gray-50/95 px-4 backdrop-blur md:h-16 md:justify-end md:px-6">
+          <div className={`flex min-w-0 flex-1 flex-col ${isDashboardHome ? "bg-[#fbfcfc]" : ""}`}>
+            <header className={`${isVehicleCheckDetails ? "md:sticky" : "sticky"} top-0 z-30 flex h-14 shrink-0 items-center justify-between border-b border-gray-200 bg-gray-50/95 px-4 backdrop-blur md:h-16 md:justify-end md:px-6`}>
               <Button
+                aria-controls="dashboard-sidebar"
+                aria-expanded={isSidebarOpen}
                 aria-label="Ouvrir la navigation"
                 className="md:hidden"
                 size="icon"

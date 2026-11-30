@@ -65,6 +65,11 @@ export class VehicleChecksController {
     return this.vehicleChecksService.checkDuplicate(dto, user);
   }
 
+  @Get(':id/edit-data')
+  findEditData(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
+    return this.vehicleChecksService.findEditData(id, user);
+  }
+
   @Get(':id')
   findOne(@CurrentUser() user: CurrentUserPayload, @Param('id') id: string) {
     return this.vehicleChecksService.findOne(id, user);

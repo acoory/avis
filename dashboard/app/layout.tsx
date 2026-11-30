@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { PwaRegister } from "@/components/pwa/pwa-register";
 import { Toaster } from "@/components/ui/sonner";
+import { AVIS_BLUE } from "@/lib/brand-colors";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#115e59",
+  themeColor: AVIS_BLUE,
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

@@ -177,9 +177,9 @@ export function RiskCommercialPanel({
   }
 
   return (
-    <section className="min-w-0 w-full max-w-full space-y-5 rounded-2xl border border-teal-200 bg-white p-4 sm:p-6">
+    <section className="min-w-0 w-full max-w-full space-y-5 rounded-2xl border border-avis-blue/20 bg-white p-4 sm:p-6">
       <div className="flex items-start gap-3">
-        <Camera className="mt-1 h-5 w-5 shrink-0 text-teal-700" />
+        <Camera className="mt-1 h-5 w-5 shrink-0 text-avis-blue" />
         <div className="min-w-0 flex-1">
           <h2 className="text-lg font-semibold">Photos commerciales</h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -216,14 +216,14 @@ export function RiskCommercialPanel({
             </div>
             <progress
               aria-label="Progression du parcours"
-              className="block h-2 w-full max-w-full accent-teal-700"
+              className="block h-2 w-full max-w-full accent-avis-blue"
               value={step + 1}
               max={lastStep + 1}
             />
           </div>
           <div className="space-y-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-avis-blue">
                 {step === 0
                   ? "Préparation"
                   : (slot?.group ?? "Dernière vérification")}
@@ -284,7 +284,7 @@ export function RiskCommercialPanel({
                           type="button"
                           disabled={!!busy}
                           aria-pressed={equipment.secondScreen === value}
-                          className={`min-h-12 rounded-xl border p-3 text-sm font-semibold ${equipment.secondScreen === value ? "border-teal-700 bg-teal-50 text-teal-800" : "border-slate-200"}`}
+                          className={`min-h-12 rounded-xl border p-3 text-sm font-semibold ${equipment.secondScreen === value ? "border-avis-blue bg-avis-blue-surface text-avis-blue" : "border-slate-200"}`}
                           onClick={() => {
                             setEquipment({ ...equipment, secondScreen: value });
                             setReviewed(false);
@@ -316,7 +316,7 @@ export function RiskCommercialPanel({
                           type="button"
                           aria-pressed={presence === value}
                           disabled={!!busy}
-                          className={`min-h-12 rounded-xl border p-3 text-sm font-semibold ${presence === value ? "border-teal-700 bg-teal-50 text-teal-800" : "border-slate-200"}`}
+                          className={`min-h-12 rounded-xl border p-3 text-sm font-semibold ${presence === value ? "border-avis-blue bg-avis-blue-surface text-avis-blue" : "border-slate-200"}`}
                           onClick={() => {
                             setEquipment({ ...equipment, [slot.key]: value });
                             setReviewed(false);
@@ -359,7 +359,7 @@ export function RiskCommercialPanel({
                       {presence === "PRESENT" && (
                         <div className="grid min-w-0 grid-cols-1 gap-2">
                           <label
-                            className={`flex min-h-12 items-center justify-center gap-2 rounded-xl bg-teal-700 p-3 font-semibold text-white ${busy ? "opacity-50" : "cursor-pointer"}`}
+                            className={`flex min-h-12 items-center justify-center gap-2 rounded-xl bg-avis-blue p-3 font-semibold text-white ${busy ? "opacity-50" : "cursor-pointer"}`}
                           >
                             {busy === slot.key ? (
                               <LoaderCircle className="h-5 w-5 animate-spin" />
@@ -403,7 +403,7 @@ export function RiskCommercialPanel({
                       )}
                       {photo && (
                         <div className="flex items-center justify-between gap-2 text-sm">
-                          <span className="flex items-center gap-2 text-teal-700">
+                          <span className="flex items-center gap-2 text-avis-blue">
                             <CheckCircle2 className="h-4 w-4" />
                             Photo enregistrée
                           </span>
@@ -449,7 +449,7 @@ export function RiskCommercialPanel({
                   onClick={() => void navigate(0)}
                 >
                   <span>{Number(mileage).toLocaleString("fr-FR")} km</span>
-                  <span className="text-teal-700">Modifier</span>
+                  <span className="text-avis-blue">Modifier</span>
                 </button>
                 <div className="divide-y rounded-xl border">
                   {journeySlots.map((item, index) => {
@@ -472,7 +472,7 @@ export function RiskCommercialPanel({
                         <span
                           className={
                             itemPhoto || absent
-                              ? "text-teal-700"
+                              ? "text-avis-blue"
                               : "text-amber-700"
                           }
                         >
@@ -494,9 +494,9 @@ export function RiskCommercialPanel({
                     <CommercialGallery photos={photos} />
                   </div>
                 </details>
-                <label className="flex items-start gap-3 rounded-xl bg-teal-50 p-4 text-sm">
+                <label className="flex items-start gap-3 rounded-xl bg-avis-blue-surface p-4 text-sm">
                   <input
-                    className="mt-0.5 h-5 w-5 shrink-0 accent-teal-700"
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-avis-blue"
                     type="checkbox"
                     checked={reviewed}
                     disabled={!!busy}
@@ -627,7 +627,7 @@ export function RiskCommercialPanel({
                 href={shareUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm text-teal-700 underline"
+                className="text-sm text-avis-blue underline"
               >
                 Ouvrir la galerie publique
               </a>

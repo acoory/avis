@@ -288,10 +288,10 @@ export function LicensePlateScanner({
                 result ? "border-emerald-400" : "border-white",
               ].join(" ")}
             >
-              <span className="absolute -left-0.5 -top-0.5 h-5 w-5 border-l-4 border-t-4 border-teal-400" />
-              <span className="absolute -right-0.5 -top-0.5 h-5 w-5 border-r-4 border-t-4 border-teal-400" />
-              <span className="absolute -bottom-0.5 -left-0.5 h-5 w-5 border-b-4 border-l-4 border-teal-400" />
-              <span className="absolute -bottom-0.5 -right-0.5 h-5 w-5 border-b-4 border-r-4 border-teal-400" />
+              <span className="absolute -left-0.5 -top-0.5 h-5 w-5 border-l-4 border-t-4 border-avis-blue-light" />
+              <span className="absolute -right-0.5 -top-0.5 h-5 w-5 border-r-4 border-t-4 border-avis-blue-light" />
+              <span className="absolute -bottom-0.5 -left-0.5 h-5 w-5 border-b-4 border-l-4 border-avis-blue-light" />
+              <span className="absolute -bottom-0.5 -right-0.5 h-5 w-5 border-b-4 border-r-4 border-avis-blue-light" />
             </div>
 
             {cameraStatus !== "active" ? (

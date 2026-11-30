@@ -358,7 +358,7 @@ export function DashboardExportDialog({
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-bold text-slate-900">Modèle</h3>
               {preset === "custom" ? (
-                <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-bold text-teal-700">
+                <span className="rounded-full bg-avis-blue-surface px-2.5 py-1 text-xs font-bold text-avis-blue">
                   Sélection personnalisée
                 </span>
               ) : null}
@@ -372,7 +372,7 @@ export function DashboardExportDialog({
                     className={cn(
                       "flex items-start gap-3 rounded-xl border p-4 text-left transition",
                       selected
-                        ? "border-teal-600 bg-teal-50 ring-1 ring-teal-600"
+                        ? "border-avis-blue bg-avis-blue-surface ring-1 ring-avis-blue"
                         : "border-slate-200 hover:border-slate-300 hover:bg-slate-50",
                     )}
                     key={item.id}
@@ -383,7 +383,7 @@ export function DashboardExportDialog({
                       className={cn(
                         "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
                         selected
-                          ? "bg-teal-700 text-white"
+                          ? "bg-avis-blue text-white"
                           : "bg-slate-100 text-slate-600",
                       )}
                     >
@@ -392,7 +392,7 @@ export function DashboardExportDialog({
                     <span className="min-w-0">
                       <span className="flex items-center gap-2 text-sm font-bold text-slate-950">
                         {item.label}
-                        {selected ? <Check className="h-4 w-4 text-teal-700" /> : null}
+                        {selected ? <Check className="h-4 w-4 text-avis-blue" /> : null}
                       </span>
                       <span className="mt-1 block text-xs leading-5 text-slate-500">
                         {item.description}
@@ -423,7 +423,7 @@ export function DashboardExportDialog({
                   >
                     <legend className="px-1">
                       <span className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                        <Icon className="h-4 w-4 text-teal-700" />
+                        <Icon className="h-4 w-4 text-avis-blue" />
                         {group.title}
                       </span>
                     </legend>
@@ -435,7 +435,7 @@ export function DashboardExportDialog({
                         >
                           <input
                             checked={selectedKpis.has(option.key)}
-                            className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-teal-700"
+                            className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-avis-blue"
                             type="checkbox"
                             onChange={() => toggleKpi(option.key)}
                           />
@@ -471,7 +471,7 @@ export function DashboardExportDialog({
                   className={cn(
                     "rounded-full border px-3 py-1.5 text-xs font-bold",
                     allPartsSelected
-                      ? "border-teal-600 bg-teal-700 text-white"
+                      ? "border-avis-blue bg-avis-blue text-white"
                       : "border-slate-300 bg-white text-slate-700",
                   )}
                   type="button"
@@ -494,7 +494,7 @@ export function DashboardExportDialog({
                         className={cn(
                           "rounded-full border px-3 py-1.5 text-xs font-semibold transition",
                           selected
-                            ? "border-teal-600 bg-teal-50 text-teal-800"
+                            ? "border-avis-blue bg-avis-blue-surface text-avis-blue"
                             : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
                         )}
                         key={part.id}

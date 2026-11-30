@@ -203,9 +203,9 @@ export function VehicleSearch() {
               >
                 <div className="flex items-center gap-3 border-b border-gray-200 px-4 py-3">
                   {isLoading ? (
-                    <Loader2 className="h-5 w-5 shrink-0 animate-spin text-teal-700" />
+                    <Loader2 className="h-5 w-5 shrink-0 animate-spin text-avis-blue" />
                   ) : (
-                    <Search className="h-5 w-5 shrink-0 text-teal-700" />
+                    <Search className="h-5 w-5 shrink-0 text-avis-blue" />
                   )}
                   <Input
                     autoFocus
@@ -217,7 +217,7 @@ export function VehicleSearch() {
                   />
                   <button
                     aria-label="Scanner une plaque"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-teal-50 hover:text-teal-700"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-gray-200 text-gray-500 hover:bg-avis-blue-surface hover:text-avis-blue"
                     title="Scanner une plaque"
                     type="button"
                     onClick={() => setIsScannerOpen(true)}
@@ -272,12 +272,12 @@ export function VehicleSearch() {
                         {buyBackResults.length ? (
                           buyBackResults.map((vehicleCheck) => (
                             <Link
-                              className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-teal-50"
+                              className="group flex items-center gap-3 rounded-lg px-3 py-2.5 transition-colors hover:bg-avis-blue-surface"
                               href={`/dashboard/vehicle-checks/${vehicleCheck.id}`}
                               key={vehicleCheck.id}
                               onClick={closeSearch}
                             >
-                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 ring-1 ring-teal-100 group-hover:bg-white">
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-avis-blue-surface text-avis-blue ring-1 ring-avis-blue/12 group-hover:bg-white">
                                 <CarFront className="h-4 w-4" />
                               </span>
                               <span className="min-w-0 flex-1">
@@ -307,7 +307,7 @@ export function VehicleSearch() {
                                   {formatDate(vehicleCheck.checkDate)}
                                 </span>
                               </span>
-                              <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-teal-700" />
+                              <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition-transform group-hover:translate-x-0.5 group-hover:text-avis-blue" />
                             </Link>
                           ))
                         ) : (

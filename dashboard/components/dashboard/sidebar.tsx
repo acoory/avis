@@ -4,14 +4,14 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Building2,
-  Calculator,
   CarFront,
-  Columns3,
   ChevronDown,
   ChevronsUpDown,
   ClipboardList,
-  Gauge,
+  Columns3,
   Info,
+  Layers3,
+  LayoutDashboard,
   LogOut,
   MapPin,
   Settings,
@@ -20,7 +20,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ReadylineBrand } from "@/components/branding/readyline-brand";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,101 +33,61 @@ import {
 import { cn } from "@/lib/utils";
 import { authService } from "@/services/auth.service";
 import { useAuthStore } from "@/stores/auth.store";
-import { Role } from "@/types/auth";
+import type { Role } from "@/types/auth";
 
 type NavigationItem = {
-  href?: string;
+  href: string;
   icon: LucideIcon;
   label: string;
   roles?: Role[];
   sublabel?: string;
   comingSoon?: boolean;
-  subItems?: NavigationItem[];
 };
 
-const navigationSections: Array<{ items: NavigationItem[]; label: string }> = [
+const navigationSections: Array<{
+  id: string;
+  icon: LucideIcon;
+  label: string;
+  items: NavigationItem[];
+}> = [
   {
-    label: "Menu principal",
-    items: [{ label: "Tableau de bord", href: "/dashboard", icon: Gauge }],
-  },
-  {
-    label: "Activite",
+    id: "activity",
+    label: "Activité",
+    icon: LayoutDashboard,
     items: [
-      {
-        label: "Controles",
-        sublabel: "(Buy Back)",
-        href: "/dashboard/vehicle-checks",
-        icon: ClipboardList,
-      },
-      {
-        label: "Risk",
-        sublabel: "(Show room)",
-        href: "/dashboard/risk",
-        icon: CarFront,
-      },
-      {
-        label: "Départs véhicules",
-        sublabel: "(Prestataires)",
-        href: "/dashboard/departures",
-        icon: Columns3,
-      },
-      {
-        label: "Pièces & Main-d'œuvre",
-        sublabel: "(Estimation)",
-        href: "/dashboard/estimation",
-        icon: Calculator,
-        comingSoon: true,
-      },
+      { label: "Vue d’ensemble", href: "/dashboard", icon: LayoutDashboard },
+      { label: "Contrôles", sublabel: "Buy Back", href: "/dashboard/vehicle-checks", icon: ClipboardList },
+      { label: "Risk", sublabel: "Showroom", href: "/dashboard/risk", icon: CarFront },
+      { label: "Départs véhicules", sublabel: "Prestataires", href: "/dashboard/departures", icon: Columns3 },
     ],
   },
   {
-    label: "Referentiels",
+    id: "catalog",
+    label: "Référentiels",
+    icon: Layers3,
     items: [
-      {
-        label: "Types reparations",
-        href: "/dashboard/repair-types",
-        icon: Wrench,
-        roles: ["ADMIN"],
-      },
-      {
-        label: "Constructeurs",
-        href: "/dashboard/manufacturers",
-        icon: Building2,
-        roles: ["ADMIN"],
-      },
-      {
-        label: "Prestataires",
-        href: "/dashboard/providers",
-        icon: Building2,
-        roles: ["ADMIN", "MANAGER"],
-      },
+      { label: "Types de réparation", href: "/dashboard/repair-types", icon: Wrench, roles: ["ADMIN"] },
+      { label: "Constructeurs", href: "/dashboard/manufacturers", icon: CarFront, roles: ["ADMIN"] },
+      { label: "Prestataires", href: "/dashboard/providers", icon: Building2, roles: ["ADMIN", "MANAGER"] },
     ],
   },
   {
-    label: "Systeme",
+    id: "settings",
+    label: "Paramètres",
+    icon: Settings,
     items: [
-      {
-        label: "Paramètres",
-        icon: Settings,
-        subItems: [
-          { label: "À propos", href: "/dashboard/settings", icon: Info },
-          {
-            label: "Utilisateurs",
-            href: "/dashboard/users",
-            icon: Users,
-            roles: ["ADMIN", "MANAGER"],
-          },
-          {
-            label: "Agences",
-            href: "/dashboard/agencies",
-            icon: MapPin,
-            roles: ["ADMIN"],
-          },
-        ],
-      },
+      { label: "À propos", href: "/dashboard/settings", icon: Info },
+      { label: "Utilisateurs", href: "/dashboard/users", icon: Users, roles: ["ADMIN", "MANAGER"] },
+      { label: "Agences", href: "/dashboard/agencies", icon: MapPin, roles: ["ADMIN"] },
     ],
   },
 ];
+
+const roleLabels: Record<Role, string> = {
+  ADMIN: "Administrateur",
+  MANAGER: "Manager",
+  COLLABORATOR: "Collaborateur",
+};
 
 type SidebarProps = {
   isOpen?: boolean;
@@ -137,34 +97,30 @@ type SidebarProps = {
 export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const closeButton = useRef<HTMLButtonElement>(null);
   const { logout, user } = useAuthStore();
-  const [expandedItems, setExpandedItems] = useState<Set<string>>(
-    () => new Set(["Paramètres"]),
-  );
+  const [collapsedOnPath, setCollapsedOnPath] = useState<Record<string, string>>({});
 
   const visibleSections = navigationSections
     .map((section) => ({
       ...section,
-      items: section.items
-        .map((item) => ({
-          ...item,
-          subItems: item.subItems?.filter(
-            (sub) => !sub.roles || (user && sub.roles.includes(user.role)),
-          ),
-        }))
-        .filter((item) => {
-          if (item.subItems !== undefined)
-            return (item.subItems?.length ?? 0) > 0;
-          return !item.roles || (user && item.roles.includes(user.role));
-        }),
+      items: section.items.filter((item) => !item.roles || (user && item.roles.includes(user.role))),
     }))
     .filter((section) => section.items.length > 0);
+  const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.email || "Compte";
+  const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join("").toUpperCase()
+    || user?.email?.[0]?.toUpperCase() || "U";
+  const role = user ? roleLabels[user.role] : "Utilisateur";
 
-  function toggleExpanded(label: string) {
-    setExpandedItems((prev) => {
-      const next = new Set(prev);
-      if (next.has(label)) next.delete(label);
-      else next.add(label);
+  useEffect(() => {
+    if (isOpen) closeButton.current?.focus();
+  }, [isOpen]);
+
+  function toggleSection(id: string, isExpanded: boolean) {
+    setCollapsedOnPath((current) => {
+      const next = { ...current };
+      if (isExpanded) next[id] = pathname;
+      else delete next[id];
       return next;
     });
   }
@@ -181,257 +137,92 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   return (
     <>
       <div
+        aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-black/40 transition-opacity md:hidden",
+          "fixed inset-0 z-40 bg-slate-950/35 transition-opacity motion-reduce:transition-none md:hidden",
           isOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
-        aria-hidden="true"
         onClick={onClose}
       />
       <aside
+        id="dashboard-sidebar"
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-72 shrink-0 flex-col border-r border-gray-200 bg-white transition-transform md:sticky md:inset-y-auto md:top-0 md:z-auto md:flex md:h-screen md:w-68 md:translate-x-0",
-          isOpen ? "translate-x-0" : "-translate-x-full",
+          "fixed inset-y-0 left-0 z-50 flex w-[min(20rem,calc(100vw-2.5rem))] shrink-0 flex-col border-r border-slate-200 bg-white transition-transform motion-reduce:transition-none md:visible md:sticky md:inset-y-auto md:top-0 md:z-auto md:h-dvh md:w-68 md:translate-x-0",
+          isOpen ? "visible translate-x-0" : "invisible -translate-x-full",
         )}
+        onKeyDown={(event) => {
+          if (isOpen && event.key === "Escape" && !event.defaultPrevented) onClose?.();
+        }}
       >
-        <div className="flex h-16 items-center justify-between border-b border-gray-200 px-4 md:px-5">
-          <ReadylineBrand size="compact" />
-          <Button
-            aria-label="Fermer la navigation"
-            className="md:hidden"
-            size="icon"
-            type="button"
-            variant="ghost"
-            onClick={onClose}
-          >
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-100 px-4 md:px-5">
+          <Link className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-avis-blue" href="/dashboard" onClick={onClose}>
+            <ReadylineBrand className="[&_p]:text-avis-blue" showTagline={false} size="compact" />
+          </Link>
+          <Button aria-label="Fermer la navigation" className="md:hidden" ref={closeButton} size="icon" type="button" variant="ghost" onClick={onClose}>
             <X className="h-5 w-5" />
           </Button>
         </div>
-        <nav className="min-h-0 flex-1 overflow-y-auto p-4">
-          <div className="space-y-6">
-            {visibleSections.map((section) => (
-              <div key={section.label}>
-                <div className="mb-2 flex items-center justify-between px-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-                    {section.label}
-                  </p>
-                  <ChevronDown className="h-3.5 w-3.5 text-slate-400" />
-                </div>
-                <div className="space-y-1">
-                  {section.items.map((item) => {
-                    const Icon = item.icon;
 
-                    if (item.subItems !== undefined) {
-                      const expanded = expandedItems.has(item.label);
-                      const hasActiveChild = item.subItems.some(
-                        (sub) =>
-                          sub.href &&
-                          (pathname === sub.href ||
-                            pathname.startsWith(sub.href)),
-                      );
+        <nav aria-label="Navigation Readyline" className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4">
+          {visibleSections.map(({ id, icon: SectionIcon, label, items }) => {
+            const isActiveSection = items.some((item) => isActivePath(pathname, item.href));
+            const collapsedPath = collapsedOnPath[id];
+            const isExpanded = collapsedPath === undefined || (isActiveSection && collapsedPath !== pathname);
+            const linksId = `sidebar-${id}-links`;
 
-                      return (
-                        <div key={item.label}>
-                          <button
-                            type="button"
-                            className={cn(
-                              "flex w-full min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-950 md:min-h-10",
-                              hasActiveChild && "text-teal-800",
-                            )}
-                            onClick={() => toggleExpanded(item.label)}
-                          >
-                            <Icon className="h-4 w-4" />
-                            <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                              <span className="truncate">{item.label}</span>
-                              <ChevronDown
-                                className={cn(
-                                  "h-3.5 w-3.5 shrink-0 text-slate-400 transition-transform",
-                                  expanded && "rotate-180",
-                                )}
-                              />
-                            </span>
-                          </button>
-                          {expanded && (
-                            <div className="mt-1 ml-4 space-y-1 border-l border-gray-200 pl-3">
-                              {item.subItems.map((sub) => {
-                                const SubIcon = sub.icon;
-                                const active = sub.href
-                                  ? pathname === sub.href ||
-                                    pathname.startsWith(sub.href)
-                                  : false;
-                                const accessBadge = sub.roles?.length
-                                  ? accessBadgeLabel(sub.roles)
-                                  : null;
-
-                                return (
-                                  <Link
-                                    key={sub.href}
-                                    href={sub.href!}
-                                    className={cn(
-                                      "flex min-h-10 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-950 md:min-h-9",
-                                      active && "bg-teal-50 text-teal-800",
-                                    )}
-                                    onClick={onClose}
-                                  >
-                                    <SubIcon className="h-3.5 w-3.5" />
-                                    <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                                      <span className="truncate">
-                                        {sub.label}
-                                      </span>
-                                      {accessBadge ? (
-                                        <span
-                                          className={cn(
-                                            "shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-500",
-                                            active &&
-                                              "bg-teal-100 text-teal-700",
-                                          )}
-                                        >
-                                          {accessBadge}
-                                        </span>
-                                      ) : null}
-                                    </span>
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    }
-
-                    const active = item.href
-                      ? pathname === item.href ||
-                        (item.href !== "/dashboard" &&
-                          pathname.startsWith(item.href))
-                      : false;
-                    const accessBadge = item.roles?.length
-                      ? accessBadgeLabel(item.roles)
-                      : null;
-
-                    if (item.comingSoon) {
-                      return (
-                        <div
-                          className="flex min-h-11 cursor-not-allowed items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-400 opacity-60 md:min-h-10"
-                          key={item.href}
-                        >
-                          <Icon className="h-4 w-4" />
-                          <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                            <span className="min-w-0 leading-tight">
-                              <span className="block truncate">
-                                {item.label}
-                              </span>
-                              {item.sublabel ? (
-                                <span className="block text-[11px] font-normal text-gray-300">
-                                  {item.sublabel}
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="shrink-0 rounded-full bg-amber-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-amber-600">
-                              Bientôt
-                            </span>
-                          </span>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <Link
-                        className={cn(
-                          "flex min-h-11 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-950 md:min-h-10",
-                          active && "bg-teal-50 text-teal-800",
-                        )}
-                        href={item.href!}
-                        key={item.href}
-                        onClick={onClose}
-                      >
-                        <Icon className="h-4 w-4" />
-                        <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-                          <span className="min-w-0 leading-tight">
-                            <span className="block truncate">{item.label}</span>
-                            {item.sublabel ? (
-                              <span
-                                className={cn(
-                                  "block text-[11px] font-normal text-gray-400",
-                                  active && "text-teal-700/70",
-                                )}
-                              >
-                                {item.sublabel}
-                              </span>
-                            ) : null}
-                          </span>
-                          {accessBadge ? (
-                            <span
-                              className={cn(
-                                "shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-slate-500",
-                                active && "bg-teal-100 text-teal-700",
-                              )}
-                            >
-                              {accessBadge}
-                            </span>
-                          ) : null}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
+            return (
+              <section key={id}>
+                <button
+                  aria-controls={linksId}
+                  aria-expanded={isExpanded}
+                  className={cn(
+                    "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-[13px] font-semibold transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-avis-blue",
+                    isActiveSection ? "text-avis-blue" : "text-slate-700",
+                  )}
+                  type="button"
+                  onClick={() => toggleSection(id, isExpanded)}
+                >
+                  <SectionIcon aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
+                  <span className="flex-1">{label}</span>
+                  <ChevronDown aria-hidden="true" className={cn("h-4 w-4 shrink-0 transition-transform", isExpanded && "rotate-180")} />
+                </button>
+                <ul
+                  className="ml-[1.125rem] mt-1 space-y-0.5 border-l border-slate-200 pl-3"
+                  hidden={!isExpanded}
+                  id={linksId}
+                >
+                  {items.map((item) => (
+                    <SidebarLink active={isActivePath(pathname, item.href)} item={item} key={item.href} onClick={onClose} />
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </nav>
-        <div className="border-t border-gray-200 p-3">
+
+        <div className="shrink-0 border-t border-slate-200 px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button
-                className="flex w-full items-center gap-2 rounded-lg border border-gray-200 bg-white p-2 text-left shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
-                type="button"
-              >
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-950 text-xs font-bold text-white">
-                  {userInitials(user?.firstName, user?.lastName, user?.email)}
+              <button className="flex min-h-14 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-avis-blue" type="button">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-avis-blue/8 text-sm font-semibold text-avis-blue">
+                  {initials}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold text-gray-950">
-                    {userDisplayName(
-                      user?.firstName,
-                      user?.lastName,
-                      user?.email,
-                    )}
-                  </span>
-                  <span className="mt-0.5 inline-flex rounded-full bg-teal-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-teal-700">
-                    {user?.role ?? "Utilisateur"}
-                  </span>
+                  <span className="block truncate text-[13px] font-semibold text-slate-950">{name}</span>
+                  <span className="block truncate text-[11px] text-slate-600">{role}</span>
                 </span>
-                <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-gray-400" />
+                <ChevronsUpDown aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-600" />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="start"
-              className="mb-2 w-60 p-1.5"
-              side="top"
-            >
+            <DropdownMenuContent align="start" className="z-60 w-60 rounded-lg p-1.5" side="top" sideOffset={6}>
               <div className="px-2 py-2">
-                <p className="truncate text-sm font-semibold text-gray-950">
-                  {userDisplayName(
-                    user?.firstName,
-                    user?.lastName,
-                    user?.email,
-                  )}
-                </p>
-                {user?.email ? (
-                  <p className="mt-0.5 truncate text-xs text-gray-500">
-                    {user.email}
-                  </p>
-                ) : null}
-                <p className="mt-1 text-[11px] font-bold uppercase text-teal-700">
-                  {user?.role ?? "Utilisateur"}
-                </p>
+                <p className="truncate text-sm font-semibold text-slate-950">{name}</p>
+                {user?.email ? <p className="mt-0.5 truncate text-xs text-slate-600">{user.email}</p> : null}
               </div>
-              <DropdownMenuSeparator className="my-1 h-px bg-gray-200" />
-              <DropdownMenuItem
-                className="text-xs font-semibold text-red-600 hover:bg-red-50 hover:text-red-700"
-                onClick={handleLogout}
-              >
-                <LogOut className="h-3.5 w-3.5" />
-                Deconnexion
+              <DropdownMenuSeparator className="my-1 h-px bg-slate-100" />
+              <DropdownMenuItem className="font-medium text-avis-red hover:bg-red-50" onSelect={() => void handleLogout()}>
+                <LogOut aria-hidden="true" className="h-4 w-4" />
+                Déconnexion
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -441,28 +232,48 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   );
 }
 
-function userInitials(
-  firstName?: string | null,
-  lastName?: string | null,
-  email?: string | null,
-) {
-  const initials = [firstName?.[0], lastName?.[0]].filter(Boolean).join("");
-  if (initials) return initials.toUpperCase();
-  return email?.[0]?.toUpperCase() ?? "U";
+function SidebarLink({ active, item, onClick }: {
+  active: boolean;
+  item: NavigationItem;
+  onClick?: () => void;
+}) {
+  const Icon = item.icon;
+  const className = cn(
+    "flex min-h-10 min-w-0 items-center gap-2.5 rounded-lg border px-2.5 py-2 text-[13px] font-medium",
+    item.comingSoon ? "border-transparent text-slate-500" :
+      active ? "border-avis-blue/65 bg-avis-blue/8 font-semibold text-avis-blue" :
+        "border-transparent text-slate-700 hover:bg-slate-50 hover:text-slate-950",
+  );
+  const content = (
+    <>
+      <Icon aria-hidden="true" className={cn("h-[17px] w-[17px] shrink-0", !active && "text-slate-500")} />
+      <span className="min-w-0 flex-1 leading-tight">
+        <span className="block">{item.label}</span>
+        {item.sublabel ? <span className={cn("mt-0.5 block text-[11px] font-normal", active ? "text-avis-blue" : "text-slate-500")}>{item.sublabel}</span> : null}
+      </span>
+      {item.comingSoon ? <span className="shrink-0 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">Bientôt</span> : null}
+      {active && !item.comingSoon ? <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-avis-red" /> : null}
+    </>
+  );
+
+  return (
+    <li className="relative before:pointer-events-none before:absolute before:top-1/2 before:-left-3 before:h-px before:w-2.5 before:bg-slate-200">
+      {item.comingSoon ? (
+        <span className={className}>{content}</span>
+      ) : (
+        <Link
+          aria-current={active ? "page" : undefined}
+          className={cn(className, "transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-avis-blue")}
+          href={item.href}
+          onClick={onClick}
+        >
+          {content}
+        </Link>
+      )}
+    </li>
+  );
 }
 
-function userDisplayName(
-  firstName?: string | null,
-  lastName?: string | null,
-  email?: string | null,
-) {
-  return [firstName, lastName].filter(Boolean).join(" ") || email || "Compte";
-}
-
-function accessBadgeLabel(roles: Role[]) {
-  if (roles.includes("ADMIN") && roles.includes("MANAGER"))
-    return "Admin/Manager";
-  if (roles.includes("ADMIN")) return "Admin";
-  if (roles.includes("MANAGER")) return "Manager";
-  return null;
+function isActivePath(pathname: string, href: string) {
+  return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 }

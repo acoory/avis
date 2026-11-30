@@ -80,7 +80,7 @@ export default function PublicRepairRequestPage() {
         <header className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-wide text-teal-700">Demande de devis reparations</p>
+              <p className="text-[11px] font-bold uppercase tracking-wide text-avis-blue">Demande de devis reparations</p>
               <h1 className="mt-1 text-xl font-bold text-slate-950">
                 {formatLicensePlate(vehicleCheck.licensePlate, vehicleCheck.licensePlateCountry, vehicleCheck.licensePlateRaw)}
               </h1>
@@ -146,7 +146,7 @@ function PublicPageHeader({
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm sm:flex-row sm:items-center sm:justify-between">
       <div className="flex min-w-0 items-center gap-2">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
           <FileText className="h-4 w-4" />
         </span>
         <div className="min-w-0">
@@ -155,7 +155,7 @@ function PublicPageHeader({
         </div>
       </div>
       {vehicleRecoveredAt ? (
-        <div className="flex shrink-0 items-center gap-2 rounded-md border border-blue-100 bg-blue-50 px-3 py-2 text-sm font-semibold text-blue-700">
+        <div className="flex shrink-0 items-center gap-2 rounded-md border border-avis-blue/12 bg-avis-blue-surface px-3 py-2 text-sm font-semibold text-avis-blue">
           <CheckCircle2 className="h-4 w-4" />
           <span>
             Vehicule recupere
@@ -173,7 +173,7 @@ function PublicPageHeader({
         </div>
       ) : (
         <button
-          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-teal-700 px-3 text-sm font-semibold text-white shadow-sm hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+          className="inline-flex h-9 shrink-0 items-center justify-center rounded-md bg-avis-blue px-3 text-sm font-semibold text-white shadow-sm hover:bg-avis-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
           type="button"
           disabled={isTakingCharge}
           onClick={onTakeCharge}
@@ -198,7 +198,7 @@ function TakeChargeConfirmDialog({
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/60 p-4" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="w-full max-w-md rounded-lg bg-white p-4 shadow-xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-start gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-avis-blue-surface text-avis-blue">
             <CheckCircle2 className="h-5 w-5" />
           </span>
           <div>
@@ -218,7 +218,7 @@ function TakeChargeConfirmDialog({
             Annuler
           </button>
           <button
-            className="h-9 rounded-md bg-teal-700 px-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-9 rounded-md bg-avis-blue px-3 text-sm font-semibold text-white hover:bg-avis-blue-dark disabled:cursor-not-allowed disabled:opacity-60"
             type="button"
             disabled={isSubmitting}
             onClick={onConfirm}
@@ -265,7 +265,7 @@ function RepairsTable({
                     {item.comment?.trim() ? <p className="mt-1 line-clamp-2 text-xs text-slate-500">{item.comment}</p> : null}
                     {item.operationalComment?.trim() ? <p className="mt-1 line-clamp-2 text-xs text-slate-500">Suivi : {item.operationalComment}</p> : null}
                   </td>
-                  <td className="px-3 py-3 font-medium text-teal-700">{item.repairType.name}</td>
+                  <td className="px-3 py-3 font-medium text-avis-blue">{item.repairType.name}</td>
                   <td className="px-3 py-3 text-center font-bold text-slate-950">{item.quantity}</td>
                   <td className="px-3 py-3">
                     <PartOrderBadge item={item} />

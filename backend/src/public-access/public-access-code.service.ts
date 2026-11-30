@@ -1,3 +1,4 @@
+import { AVIS_BLUE, AVIS_BLUE_SURFACE } from '../common/brand-colors';
 import {
   BadRequestException,
   HttpException,
@@ -206,12 +207,12 @@ export class PublicAccessCodeService {
         '<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.5;max-width:560px;margin:auto;padding:24px">',
         `<p>Bonjour ${this.escapeHtml(managerName)},</p>`,
         '<p>Voici votre code personnel permanent pour les demandes avis.</p>',
-        '<div style="margin:18px 0;padding:16px;text-align:center;background:#f0fdfa;border:2px solid #0f766e;border-radius:10px">',
-        '<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#0f766e">Votre code personnel permanent</p>',
+        `<div style="margin:18px 0;padding:16px;text-align:center;background:${AVIS_BLUE_SURFACE};border:2px solid ${AVIS_BLUE};border-radius:10px">`,
+        `<p style="margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:${AVIS_BLUE}">Votre code personnel permanent</p>`,
         `<p style="margin:0;font-family:Arial,sans-serif;font-size:26px;line-height:1.2;font-weight:800;letter-spacing:4px;color:#0f172a">${this.escapeHtml(code)}</p>`,
         '<p style="margin:8px 0 0;font-size:11px;color:#64748b">Ce code reste identique pour toutes vos demandes. Ne le partagez pas.</p>',
         '</div>',
-        `<p><a href="${this.escapeHtml(publicUrl)}" style="color:#0f766e">Ouvrir la demande</a></p>`,
+        `<p><a href="${this.escapeHtml(publicUrl)}" style="color:${AVIS_BLUE}">Ouvrir la demande</a></p>`,
         '</div>',
       ].join(''),
       to: share.manager.email,

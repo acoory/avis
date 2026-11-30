@@ -304,7 +304,7 @@ export function DataTable<T>({
                     </tr>
                   ))
                 : visibleRows.map((row, rowIndex) => (
-                    <tr className="transition-colors hover:bg-teal-50/40" key={rowIndex}>
+                    <tr className="transition-colors hover:bg-avis-blue-surface/40" key={rowIndex}>
                       {columns.map((column) => (
                         <td className={column.className ?? "px-4 py-3 text-gray-600"} key={column.id}>
                           {column.cell(row)}
@@ -329,7 +329,7 @@ export function DataTable<T>({
               {rangeStart}-{rangeEnd} sur {totalRows}
             </span>
             {isLoading ? (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-700">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-avis-blue">
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 Chargement...
               </span>

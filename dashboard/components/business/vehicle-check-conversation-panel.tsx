@@ -374,7 +374,7 @@ export function VehicleCheckConversationPanel({
     >
       <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3.5">
         <div className="flex min-w-0 items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-700">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
             <MessageSquareText className="h-4 w-4" />
           </span>
           <div className="min-w-0">
@@ -461,7 +461,7 @@ export function VehicleCheckConversationPanel({
             </div>
             {context.canManageParticipants ? (
               <details className="mt-3">
-                <summary className="cursor-pointer text-xs font-medium text-teal-700">
+                <summary className="cursor-pointer text-xs font-medium text-avis-blue">
                   Modifier les managers participants
                 </summary>
                 <div className="mt-2">
@@ -491,7 +491,7 @@ export function VehicleCheckConversationPanel({
                     className={cn(
                       "max-w-[92%] rounded-lg border px-3 py-2.5",
                       mine
-                        ? "ml-auto border-teal-100 bg-teal-50"
+                        ? "ml-auto border-avis-blue/12 bg-avis-blue-surface"
                         : "border-gray-200 bg-white",
                     )}
                     key={message.id}
@@ -643,7 +643,7 @@ function MessageComposer({
       ) : null}
       <div className="relative">
         <textarea
-          className="min-h-24 w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 disabled:bg-gray-50"
+          className="min-h-24 w-full resize-y rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-avis-blue focus:ring-2 focus:ring-avis-blue/12 disabled:bg-gray-50"
           disabled={disabled || isSending}
           maxLength={5000}
           placeholder="Ecrivez un message... Tapez @ pour citer une reparation."
@@ -754,7 +754,7 @@ function AttachmentLink({
   const isImage = attachment.mimeType.startsWith("image/");
   return (
     <a
-      className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 hover:border-teal-200 hover:text-teal-700"
+      className="flex items-center gap-2 rounded-md border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 hover:border-avis-blue/20 hover:text-avis-blue"
       href={cloudinaryAssetUrl(attachment.secureUrl)}
       rel="noreferrer"
       target="_blank"
@@ -802,7 +802,7 @@ function StatusBadge({ status }: { status: ConversationStatus }) {
         status === "OPEN"
           ? "bg-emerald-50 text-emerald-700"
           : status === "RESOLVED"
-            ? "bg-blue-50 text-blue-700"
+            ? "bg-avis-blue-surface text-avis-blue"
             : "bg-gray-100 text-gray-600",
       )}
     >
@@ -833,7 +833,7 @@ function renderMentionedBody(
     if (!mention) return <span key={`${index}-${part}`}>{part}</span>;
     return (
       <button
-        className="rounded bg-teal-100 px-1 font-medium text-teal-800 hover:bg-teal-200"
+        className="rounded bg-avis-blue-tint px-1 font-medium text-avis-blue hover:bg-avis-blue/15"
         key={`${index}-${part}`}
         title={`${mention.vehicleCheckItem.vehiclePart.name} · ${mention.vehicleCheckItem.repairType.name}`}
         type="button"
@@ -848,9 +848,9 @@ function renderMentionedBody(
 function focusRepair(itemId: string) {
   const element = document.getElementById(`repair-${itemId}`);
   element?.scrollIntoView({ behavior: "smooth", block: "center" });
-  element?.classList.add("ring-2", "ring-teal-400", "ring-offset-2");
+  element?.classList.add("ring-2", "ring-avis-blue/55", "ring-offset-2");
   window.setTimeout(
-    () => element?.classList.remove("ring-2", "ring-teal-400", "ring-offset-2"),
+    () => element?.classList.remove("ring-2", "ring-avis-blue/55", "ring-offset-2"),
     1800,
   );
 }

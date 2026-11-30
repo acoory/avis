@@ -11,6 +11,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { DamagePhotoDto } from '../../damage-photos/dto/damage-photo.dto';
+import { MAX_DAMAGE_PHOTOS_PER_ZONE } from '../../damage-photos/damage-photo-limits';
 
 export class RepairDecisionItemDto {
   @IsUUID()
@@ -35,7 +36,7 @@ export class RepairDecisionItemDto {
 
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(3)
+  @ArrayMaxSize(MAX_DAMAGE_PHOTOS_PER_ZONE)
   @ValidateNested({ each: true })
   @Type(() => DamagePhotoDto)
   photos?: DamagePhotoDto[];

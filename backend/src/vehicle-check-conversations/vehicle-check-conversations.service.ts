@@ -1,3 +1,4 @@
+import { AVIS_BLUE, AVIS_BLUE_BORDER, AVIS_BLUE_SURFACE } from '../common/brand-colors';
 import {
   BadRequestException,
   ConflictException,
@@ -933,16 +934,16 @@ export class VehicleCheckConversationsService {
       '<div style="font-family:Arial,sans-serif;color:#111827;line-height:1.5;max-width:600px;margin:auto;padding:24px">',
       `<p>Bonjour ${this.escapeHtml(recipientName)},</p>`,
       `<p><strong>${this.escapeHtml(actorName)}</strong> a publie une reponse concernant ce vehicule.</p>`,
-      '<div style="margin:16px 0;padding:13px 15px;border:1px solid #99f6e4;border-radius:8px;background:#f0fdfa">',
-      '<p style="margin:0 0 3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:#0f766e">Vehicule concerne</p>',
+      `<div style="margin:16px 0;padding:13px 15px;border:1px solid ${AVIS_BLUE_BORDER};border-radius:8px;background:${AVIS_BLUE_SURFACE}">`,
+      `<p style="margin:0 0 3px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:${AVIS_BLUE}">Vehicule concerne</p>`,
       `<p style="margin:0;font-size:17px;font-weight:700;color:#0f172a">${this.escapeHtml(licensePlate)}${vehicleLabel ? ` · ${this.escapeHtml(vehicleLabel)}` : ''}</p>`,
       `<p style="margin:3px 0 0;font-size:12px;color:#64748b">Controle ${this.escapeHtml(vehicleCheck.checkNumber)}</p>`,
       '</div>',
-      `<div style="border-left:3px solid #0f766e;background:#f8fafc;padding:12px 14px;margin:18px 0">${this.escapeHtml(excerpt)}</div>`,
+      `<div style="border-left:3px solid ${AVIS_BLUE};background:#f8fafc;padding:12px 14px;margin:18px 0">${this.escapeHtml(excerpt)}</div>`,
       attachmentNames.length
         ? `<p style="font-size:13px;color:#475569">Documents : ${this.escapeHtml(attachmentNames.join(', '))}</p>`
         : '',
-      `<p><a href="${this.escapeHtml(conversationUrl)}" style="display:inline-block;background:#0f766e;color:white;text-decoration:none;padding:10px 14px;border-radius:6px">Ouvrir la conversation</a></p>`,
+      `<p><a href="${this.escapeHtml(conversationUrl)}" style="display:inline-block;background:${AVIS_BLUE};color:white;text-decoration:none;padding:10px 14px;border-radius:6px">Ouvrir la conversation</a></p>`,
       '</div>',
     ].join('');
     return { html, subject, text };

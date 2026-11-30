@@ -1,0 +1,1 @@
+export const MAX_DAMAGE_PHOTOS_PER_ZONE = 6;

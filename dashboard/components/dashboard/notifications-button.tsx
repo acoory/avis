@@ -91,12 +91,12 @@ export function NotificationsButton() {
               ? `${unreadCount} notification${unreadCount > 1 ? "s" : ""} non lue${unreadCount > 1 ? "s" : ""}`
               : "Notifications"
           }
-          className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-600 shadow-sm transition hover:bg-gray-50 hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2"
+          className="relative flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-slate-600 shadow-sm transition hover:bg-gray-50 hover:text-slate-950 focus:outline-none focus:ring-2 focus:ring-avis-blue focus:ring-offset-2"
           type="button"
         >
           <Bell className="h-4 w-4" />
           {unreadCount ? (
-            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-teal-700 px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-avis-red px-1 text-[10px] font-bold text-white">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           ) : null}
@@ -119,7 +119,7 @@ export function NotificationsButton() {
           </div>
           {unreadCount ? (
             <button
-              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-teal-700 hover:bg-teal-50"
+              className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-avis-blue hover:bg-avis-blue-surface"
               type="button"
               onClick={() => void markAllRead()}
             >
@@ -163,8 +163,8 @@ function NotificationLink({
   return (
     <Link
       className={cn(
-        "flex gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-teal-500",
-        !notification.readAt && "bg-teal-50/70",
+        "flex gap-3 rounded-lg px-3 py-2.5 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-avis-blue",
+        !notification.readAt && "bg-avis-blue-surface/70",
       )}
       href={notification.route}
       onClick={onOpen}
@@ -173,7 +173,7 @@ function NotificationLink({
         className={cn(
           "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md",
           !notification.readAt
-            ? "bg-teal-100 text-teal-700"
+            ? "bg-avis-blue-tint text-avis-blue"
             : "bg-gray-100 text-gray-500",
         )}
       >
@@ -185,7 +185,7 @@ function NotificationLink({
             {notification.title}
           </span>
           {!notification.readAt ? (
-            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-600" />
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-avis-red" />
           ) : null}
         </span>
         {notification.vehicleCheck ? (
@@ -219,7 +219,7 @@ function RiskVehicleIdentity({
   );
   return (
     <span className="mt-1 flex min-w-0 items-center gap-1.5 rounded-md bg-white/80 px-2 py-1 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
-      <CarFront className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+      <CarFront className="h-3.5 w-3.5 shrink-0 text-avis-blue" />
       <span className="shrink-0">{licensePlate}</span>
       <span className="truncate font-medium text-slate-500">
         · {riskVehicle.riskNumber}
@@ -247,7 +247,7 @@ function VehicleIdentity({
 
   return (
     <span className="mt-1 flex min-w-0 items-center gap-1.5 rounded-md bg-white/80 px-2 py-1 text-xs font-semibold text-slate-700 ring-1 ring-inset ring-slate-200">
-      <Car className="h-3.5 w-3.5 shrink-0 text-teal-700" />
+      <Car className="h-3.5 w-3.5 shrink-0 text-avis-blue" />
       <span className="shrink-0">{licensePlate}</span>
       {vehicleLabel ? (
         <span className="truncate font-medium text-slate-500">

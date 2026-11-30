@@ -47,7 +47,7 @@ export function ReadylineBrand({
         width={96}
       />
       <div className="min-w-0">
-        <p className={cn("truncate font-semibold tracking-tight text-teal-800", style.name)}>
+        <p className={cn("truncate font-semibold tracking-tight text-avis-blue", style.name)}>
           Readyline
         </p>
         {showTagline ? (

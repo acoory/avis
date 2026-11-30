@@ -234,7 +234,7 @@ export class VehicleCheckItemsService {
             partOrderStatus: true,
           },
         },
-        publicShare: { select: { vehicleRecoveredAt: true } },
+        publicShare: { select: { takenInChargeAt: true, vehicleRecoveredAt: true } },
         status: true,
       },
     });
@@ -261,7 +261,8 @@ export class VehicleCheckItemsService {
         currentItem.executionMode === RepairExecutionMode.EXTERNAL_PROVIDER,
     );
     const hasPendingExternalRepair =
-      hasExternalRepair && !vehicleCheck.publicShare?.vehicleRecoveredAt;
+      (hasExternalRepair || Boolean(vehicleCheck.publicShare?.takenInChargeAt)) &&
+      !vehicleCheck.publicShare?.vehicleRecoveredAt;
 
     if (
       !hasPendingPartOrder &&
