@@ -124,7 +124,7 @@ export function VehicleCheckTable({
           {
             id: "totalInternalSavingAmount",
             header: "Economie",
-            cell: (check) => (
+            cell: (check) => check.mode === "SIMPLE" ? "—" : (
               <div>
                 <p className="font-semibold text-gray-900">{formatMoney(check.totalInternalSavingAmount)}</p>
                 <p className="mt-1 text-xs font-medium text-gray-500">reference</p>
@@ -139,6 +139,7 @@ export function VehicleCheckTable({
             cell: (check) => (
               <VehicleCheckStatusBadge
                 items={check.items}
+                mode={check.mode}
                 publicShare={check.publicShare}
                 status={check.status}
                 workflowStage
@@ -150,14 +151,14 @@ export function VehicleCheckTable({
           {
             id: "partOrders",
             header: "Commandes",
-            cell: (check) => <PartOrderSummaryBadge vehicleCheck={check} />,
+            cell: (check) => check.mode === "SIMPLE" ? "—" : <PartOrderSummaryBadge vehicleCheck={check} />,
             sortValue: (check) => partOrderSummary(check).toOrder,
             searchValue: (check) => partOrderSummaryText(check),
           },
           {
             id: "publicShare",
             header: "Prestataire",
-            cell: (check) => <PublicShareStatusBadge vehicleCheck={check} />,
+            cell: (check) => check.mode === "SIMPLE" ? "—" : <PublicShareStatusBadge vehicleCheck={check} />,
             sortValue: (check) =>
               check.status === "CLOSED_NO_DAMAGE"
                 ? 4
@@ -298,6 +299,7 @@ function VehicleCheckMobileCard({
         </div>
         <VehicleCheckStatusBadge
           items={check.items}
+          mode={check.mode}
           publicShare={check.publicShare}
           status={check.status}
           workflowStage
@@ -308,12 +310,12 @@ function VehicleCheckMobileCard({
         <MobileDetail label="Date" value={formatDate(check.checkDate)} />
         <MobileDetail label="Ville" value={check.city || "-"} />
         <MobileDetail label="Constructeur" value={check.manufacturer?.name ?? "-"} />
-        <div>
+        {check.mode === "SIMPLE" ? <MobileDetail label="Mode" value="Contrôle simple" /> : <div>
           <p className="text-[10px] font-bold uppercase text-gray-500">Prestataire</p>
           <div className="mt-1">
             <PublicShareStatusBadge vehicleCheck={check} />
           </div>
-        </div>
+        </div>}
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2 border-t border-gray-100 pt-3">
@@ -587,6 +589,7 @@ function hasExternalProviderRepairs(vehicleCheck: VehicleCheck) {
 }
 
 function workflowStatusText(vehicleCheck: VehicleCheck) {
+  if (vehicleCheck.mode === "SIMPLE" && vehicleCheck.status === "COMPLETED") return "Contrôle terminé";
   if (vehicleCheck.status !== "SUMMARY_READY") {
     return vehicleCheck.status;
   }

@@ -17,6 +17,7 @@ import {
   VehicleCheckConversationParticipantRole,
   VehicleCheckConversationStatus,
   VehicleCheckItemOperationalStatus,
+  VehicleCheckMode,
   VehicleCheckStatus,
 } from '../../prisma/generated/client.cjs';
 import type { CurrentUserPayload } from '../common/decorators/current-user.decorator';
@@ -43,6 +44,7 @@ import { SearchVehicleChecksQueryDto } from './dto/search-vehicle-checks-query.d
 import { SendDecisionRequestEmailDto } from './dto/send-decision-request-email.dto';
 import { SendRepairRequestEmailDto } from './dto/send-repair-request-email.dto';
 import { UpdateVehicleCheckDto } from './dto/update-vehicle-check.dto';
+import { OBSERVED_DAMAGE_CODE } from './observed-damage';
 
 const CHECK_NUMBER_CREATE_ATTEMPTS = 5;
 
@@ -543,6 +545,7 @@ export class VehicleChecksService {
         checkNumber: true,
         updatedAt: true,
         status: true,
+        mode: true,
         agencyId: true,
         manufacturerId: true,
         licensePlate: true,
@@ -561,6 +564,7 @@ export class VehicleChecksService {
             quantity: true,
             comment: true,
             partOrderRequired: true,
+            selectedForSummary: true,
             photos: { orderBy: { createdAt: 'asc' } },
           },
         },
@@ -580,6 +584,7 @@ export class VehicleChecksService {
     dto: CreatePublicShareDto = {},
   ) {
     const vehicleCheck = await this.findOne(id, user);
+    this.requireFullCheck(vehicleCheck.mode);
     const externalRepairContactId = await this.ensureExternalRepairContact(
       dto.externalRepairContactId,
     );
@@ -647,6 +652,7 @@ export class VehicleChecksService {
     dto: SendRepairRequestEmailDto,
   ) {
     const vehicleCheck = await this.findOne(id, user);
+    this.requireFullCheck(vehicleCheck.mode);
     const selectedItemsCount = (vehicleCheck.items ?? []).filter(
       (item) =>
         item.selectedForSummary &&
@@ -703,6 +709,7 @@ export class VehicleChecksService {
     dto: SendDecisionRequestEmailDto,
   ) {
     const vehicleCheck = await this.findOne(id, user);
+    this.requireFullCheck(vehicleCheck.mode);
 
     if (vehicleCheck.status === VehicleCheckStatus.DRAFT) {
       throw new BadRequestException(
@@ -1075,6 +1082,15 @@ export class VehicleChecksService {
   }
 
   async create(user: CurrentUserPayload, dto: CreateVehicleCheckDto) {
+    const { vehicleCheckMode: mode } = await this.prisma.user.findUniqueOrThrow({
+      where: { id: user.sub },
+      select: { vehicleCheckMode: true },
+    });
+    if (dto.expectedMode && dto.expectedMode !== mode) {
+      throw new ConflictException('Ton mode de contrôle a changé. Recharge le formulaire avant de continuer.');
+    }
+    const simple = mode === VehicleCheckMode.SIMPLE;
+    const completion = dto.finalizeSimpleCheck ? this.simpleCheckCompletion(mode) : undefined;
     const licensePlate = this.normalizedRequiredLicensePlate(dto.licensePlate);
     const licensePlateCountry = normalizeLicensePlateCountry(
       dto.licensePlateCountry ?? 'FR',
@@ -1089,10 +1105,8 @@ export class VehicleChecksService {
       dto.manufacturerId,
       dto.vehicleModelId,
     );
-    await this.ensureVehiclePartsAndPhotoLimits(dto.items);
-    const decision = dto.items.length
-      ? await this.repairDecisionService.preview(dto.manufacturerId, dto.items)
-      : await this.emptyDecisionForManufacturer(dto.manufacturerId);
+    await this.ensureVehiclePartsAndPhotoLimits(dto.items, simple);
+    const decision = await this.prepareCheckItems(mode, dto.manufacturerId, dto.items);
 
     for (
       let attempt = 0;
@@ -1118,6 +1132,8 @@ export class VehicleChecksService {
             checkDate: dto.checkDate ? new Date(dto.checkDate) : new Date(),
             city: dto.city,
             status: VehicleCheckStatus.DRAFT,
+            mode,
+            ...completion,
             totalInternalSavingAmount: decision.totalInternalSavingAmount,
             totalInternalCost: decision.totalInternalCost,
             constructorAllowanceAmount: decision.constructorAllowanceAmount,
@@ -1136,6 +1152,7 @@ export class VehicleChecksService {
                 decisionStatus: item.decisionStatus,
                 decisionMessage: item.decisionMessage,
                 comment: item.comment,
+                selectedForSummary: simple ? dto.items[index].retained ?? false : undefined,
                 partOrderRequired: item.partOrderRequired,
                 partOrderStatus: item.partOrderRequired
                   ? PartOrderStatus.TO_ORDER
@@ -1191,6 +1208,11 @@ export class VehicleChecksService {
         'A completed vehicle check cannot be modified',
       );
     }
+    const simple = existing.mode === VehicleCheckMode.SIMPLE;
+    if (dto.finalizeSimpleCheck && existing.status !== VehicleCheckStatus.DRAFT) {
+      throw new BadRequestException('Seul un brouillon peut être terminé.');
+    }
+    const completion = dto.finalizeSimpleCheck ? this.simpleCheckCompletion(existing.mode) : undefined;
 
     const agencyId = dto.agencyId ?? existing.agencyId;
     const manufacturerId = dto.manufacturerId ?? existing.manufacturerId;
@@ -1237,6 +1259,7 @@ export class VehicleChecksService {
       checkDate: dto.checkDate ? new Date(dto.checkDate) : undefined,
       city: dto.city,
       notes: dto.notes,
+      ...completion,
     };
 
     try {
@@ -1248,7 +1271,7 @@ export class VehicleChecksService {
         });
       }
 
-      await this.ensureVehiclePartsAndPhotoLimits(inputs);
+      await this.ensureVehiclePartsAndPhotoLimits(inputs, simple);
       const previousItems = new Map(existing.items.map((item) => [item.id, item]));
       const samePart = (input: (typeof inputs)[number], item: (typeof existing.items)[number]) =>
         input.vehiclePartId === item.vehiclePartId ||
@@ -1256,7 +1279,7 @@ export class VehicleChecksService {
       const rows = inputs.map((input) => {
         const previous = input.id === undefined
           ? [...previousItems.values()].find(
-              (item) => item.repairTypeId === input.repairTypeId && samePart(input, item),
+              (item) => (simple || item.repairTypeId === input.repairTypeId) && samePart(input, item),
             )
           : input.id ? previousItems.get(input.id) : undefined;
         if (input.id && !previous) {
@@ -1264,9 +1287,9 @@ export class VehicleChecksService {
         }
         if (previous) previousItems.delete(previous.id);
 
-        const sameRepair = previous && previous.repairTypeId === input.repairTypeId && samePart(input, previous);
-        const orderRequired = input.partOrderRequired ?? false;
-        const sameWork = Boolean(sameRepair && previous && previous.quantity === input.quantity);
+        const sameRepair = previous && (simple || previous.repairTypeId === input.repairTypeId) && samePart(input, previous);
+        const orderRequired = !simple && (input.partOrderRequired ?? false);
+        const sameWork = Boolean(sameRepair && previous && previous.quantity === (simple ? 1 : input.quantity));
         const sameOrder = Boolean(sameWork && previous && previous.partOrderRequired === orderRequired);
 
         return { input, previous, sameWork, sameOrder };
@@ -1277,9 +1300,7 @@ export class VehicleChecksService {
       }
 
       const decision = requiresReview
-        ? inputs.length
-          ? await this.repairDecisionService.preview(manufacturerId, inputs)
-          : await this.emptyDecisionForManufacturer(manufacturerId)
+        ? await this.prepareCheckItems(existing.mode, manufacturerId, inputs)
         : null;
       const create: Prisma.VehicleCheckItemUncheckedCreateWithoutVehicleCheckInput[] = [];
       const update: Prisma.VehicleCheckItemUpdateWithWhereUniqueWithoutVehicleCheckInput[] = [];
@@ -1299,13 +1320,15 @@ export class VehicleChecksService {
         } : undefined;
         const photos = input.photos ?? [];
         const orderFields = {
-          partOrderRequired: input.partOrderRequired ?? false,
-          partOrderStatus: input.partOrderRequired ? PartOrderStatus.TO_ORDER : PartOrderStatus.NOT_REQUIRED,
+          partOrderRequired: !simple && (input.partOrderRequired ?? false),
+          partOrderStatus: !simple && input.partOrderRequired ? PartOrderStatus.TO_ORDER : PartOrderStatus.NOT_REQUIRED,
         };
+        const retained = simple ? input.retained ?? previous?.selectedForSummary ?? false : undefined;
         if (!previous && decisionFields) {
           create.push({
             ...decisionFields,
             ...orderFields,
+            selectedForSummary: retained,
             comment: input.comment,
             photos: { create: photos },
           });
@@ -1323,6 +1346,7 @@ export class VehicleChecksService {
               partOrderReference: null,
               partOrderedAt: null,
             } : {}),
+            ...(simple ? { selectedForSummary: retained } : {}),
             ...(!sameWork ? {
               executionMode: null,
               executionCompletedAt: null,
@@ -1387,8 +1411,8 @@ export class VehicleChecksService {
     }
 
     return this.prisma.vehicleCheck.update({
-      where: { id },
-      data: {
+      where: { id, status: VehicleCheckStatus.DRAFT },
+      data: vehicleCheck.mode === VehicleCheckMode.SIMPLE ? this.simpleCheckCompletion(vehicleCheck.mode) : {
         completedAt: null,
         status: VehicleCheckStatus.TO_ANALYZE,
         fieldCompletedAt: new Date(),
@@ -1404,6 +1428,7 @@ export class VehicleChecksService {
     user: CurrentUserPayload,
   ) {
     const vehicleCheck = await this.findOne(id, user);
+    this.requireFullCheck(vehicleCheck.mode);
 
     if (
       vehicleCheck.status !== VehicleCheckStatus.TO_ANALYZE &&
@@ -1652,7 +1677,68 @@ export class VehicleChecksService {
     }
   }
 
-  private async ensureVehiclePartsAndPhotoLimits(items: CreateVehicleCheckDto['items']) {
+  private async prepareCheckItems(
+    mode: VehicleCheckMode,
+    manufacturerId: string,
+    items: CreateVehicleCheckDto['items'],
+  ) {
+    if (mode !== VehicleCheckMode.SIMPLE) {
+      if (!items.length) return this.emptyDecisionForManufacturer(manufacturerId);
+      const repairItems = items.map((item) => {
+        if (!item.repairTypeId) {
+          throw new BadRequestException('Choisis un type de réparation pour chaque dégât.');
+        }
+        return { ...item, repairTypeId: item.repairTypeId };
+      });
+      return this.repairDecisionService.preview(manufacturerId, repairItems);
+    }
+
+    const observationType = items.length
+      ? await this.prisma.repairType.findUniqueOrThrow({
+          where: { code: OBSERVED_DAMAGE_CODE },
+          select: { id: true },
+        })
+      : null;
+    return {
+      totalInternalSavingAmount: '0.00',
+      totalInternalCost: '0.00',
+      constructorAllowanceAmount: '0.00',
+      allowanceDifferenceAmount: '0.00',
+      decisionSummary: null,
+      items: observationType ? items.map((item) => ({
+        repairTypeId: observationType.id,
+        vehiclePartId: item.vehiclePartId!,
+        quantity: 1,
+        unitInternalSavingAmount: '0.00',
+        totalInternalSavingAmount: '0.00',
+        unitInternalCost: '0.00',
+        totalInternalCost: '0.00',
+        decisionStatus: RepairDecisionStatus.ACCEPTED,
+        decisionMessage: null,
+        comment: item.comment,
+        partOrderRequired: false,
+      })) : [],
+    };
+  }
+
+  private simpleCheckCompletion(mode: VehicleCheckMode) {
+    if (mode !== VehicleCheckMode.SIMPLE) {
+      throw new BadRequestException('Ce dossier suit le contrôle complet.');
+    }
+    const now = new Date();
+    return { status: VehicleCheckStatus.COMPLETED, completedAt: now, fieldCompletedAt: now };
+  }
+
+  private requireFullCheck(mode: VehicleCheckMode) {
+    if (mode === VehicleCheckMode.SIMPLE) {
+      throw new BadRequestException('Cette action est réservée aux contrôles complets.');
+    }
+  }
+
+  private async ensureVehiclePartsAndPhotoLimits(items: CreateVehicleCheckDto['items'], simple: boolean) {
+    if (simple && items.some((item) => !item.vehiclePartId)) {
+      throw new BadRequestException('Choisis la zone de chaque dégât.');
+    }
     const uniqueVehiclePartIds = [
       ...new Set(
         items
@@ -1678,7 +1764,7 @@ export class VehicleChecksService {
     const zonePhotoCounts = new Map<string, number>();
     for (const item of items) {
       const zoneId = item.vehiclePartId;
-      if (!zoneId || zoneId === unknownPartId) continue;
+      if (!zoneId || (!simple && zoneId === unknownPartId)) continue;
 
       const photoCount = (zonePhotoCounts.get(zoneId) ?? 0) + (item.photos?.length ?? 0);
       if (photoCount > MAX_DAMAGE_PHOTOS_PER_ZONE) {

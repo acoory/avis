@@ -35,11 +35,12 @@ import {
 import { formatDate, formatLicensePlate, normalizeLicensePlate } from "@/lib/format";
 import { licensePlateCountries, sanitizeLicensePlateInput } from "@/lib/license-plate";
 import { businessService } from "@/services/business.service";
+import type { VehicleCheckMode } from "@/types/auth";
 import {
   Agency,
+  CreateVehicleCheckPayload,
   DamagePhoto,
   Manufacturer,
-  RepairDecisionInputItem,
   RepairType,
   VehicleCheckEditData,
   VehiclePart,
@@ -52,6 +53,7 @@ type DraftRepairLine = {
   quantity: number;
   comment: string;
   partOrderRequired: boolean;
+  retained: boolean;
   photos: DamagePhoto[];
 };
 
@@ -59,6 +61,7 @@ type RepairLineErrors = Partial<Record<"repairType" | "vehiclePart" | "quantity"
 
 type VehicleCheckFormProps = {
   initialVehicleCheck?: VehicleCheckEditData;
+  mode?: VehicleCheckMode;
 };
 
 type DuplicateVehicleCheck = {
@@ -81,6 +84,7 @@ const formSteps = [
   { title: "Dégâts", description: "Dégâts constatés, photos et commentaires." },
   { title: "Récapitulatif", description: "Dégâts relevés, observations et enregistrement." },
 ];
+const simpleFormSteps = formSteps.slice(0, 3);
 
 const repairTypeCodesWithoutVehiclePart = new Set(["SERVICING"]);
 const lastSelectedAgencyStorageKey = "vehicle-control:last-selected-agency-id";
@@ -140,8 +144,11 @@ function suggestedRepairTypeId(vehiclePart: VehiclePart | undefined, repairTypes
   return repairTypes.find((repairType) => repairType.code === repairTypeCode)?.id ?? "";
 }
 
-export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps) {
+export function VehicleCheckForm({ initialVehicleCheck, mode = "FULL" }: VehicleCheckFormProps) {
   const router = useRouter();
+  const checkMode = initialVehicleCheck?.mode ?? mode;
+  const isSimple = checkMode === "SIMPLE";
+  const steps = isSimple ? simpleFormSteps : formSteps;
   const isCompletedEdit = Boolean(
     initialVehicleCheck && initialVehicleCheck.status !== "DRAFT",
   );
@@ -205,7 +212,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     void Promise.all([
       businessService.agencies(),
       businessService.manufacturerOptions(),
-      businessService.repairTypes(),
+      isSimple ? Promise.resolve([]) : businessService.repairTypes(),
       businessService.vehicleParts(),
     ]).then(([agenciesData, manufacturersData, repairTypesData, vehiclePartsData]) => {
       const preferredAgencyId = initialVehicleCheck?.agencyId ?? getLastSelectedAgencyId();
@@ -245,12 +252,13 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
               quantity: item.quantity,
               comment: item.comment ?? "",
               partOrderRequired: item.partOrderRequired,
+              retained: isSimple && item.selectedForSummary,
               photos: item.photos ?? [],
             }))
           : [],
       );
     });
-  }, [initialVehicleCheck]);
+  }, [initialVehicleCheck, isSimple]);
 
   function isVehiclePartOptional(repairTypeId: string) {
     const repairType = repairTypes.find((item) => item.id === repairTypeId);
@@ -258,7 +266,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   }
 
   function getOtherZonePhotoCount(line: DraftRepairLine, includePending = false) {
-    if (!line.vehiclePartId || vehicleParts.find((part) => part.id === line.vehiclePartId)?.code === "UNKNOWN") {
+    if (!line.vehiclePartId || (!isSimple && vehicleParts.find((part) => part.id === line.vehiclePartId)?.code === "UNKNOWN")) {
       return 0;
     }
 
@@ -272,8 +280,8 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
   function getRepairLineErrors(line: DraftRepairLine): RepairLineErrors {
     const errors: RepairLineErrors = {};
-    if (!line.repairTypeId) errors.repairType = "Choisis un type de réparation.";
-    if (!line.vehiclePartId && !isVehiclePartOptional(line.repairTypeId)) {
+    if (!isSimple && !line.repairTypeId) errors.repairType = "Choisis un type de réparation.";
+    if (!line.vehiclePartId && (isSimple || !isVehiclePartOptional(line.repairTypeId))) {
       errors.vehiclePart = "Choisis un élément.";
     }
     if (!Number.isInteger(line.quantity) || line.quantity < 1) {
@@ -336,6 +344,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       quantity: 1,
       comment: "",
       partOrderRequired: false,
+      retained: false,
       photos: [],
     };
   }
@@ -567,7 +576,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     setLines((current) => current.filter((line) => line.id !== id));
   }
 
-  function buildPayload() {
+  function buildPayload(): CreateVehicleCheckPayload {
     return {
       agencyId,
       manufacturerId,
@@ -577,12 +586,11 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       checkDate,
       city,
       notes: notes || undefined,
-      items: lines.map((line): RepairDecisionInputItem => ({
-        repairTypeId: line.repairTypeId,
+      items: lines.map((line) => ({
+        ...(isSimple ? { retained: line.retained } : { repairTypeId: line.repairTypeId, partOrderRequired: line.partOrderRequired }),
         vehiclePartId: line.vehiclePartId || undefined,
         quantity: line.quantity,
         comment: line.comment || undefined,
-        partOrderRequired: line.partOrderRequired,
         photos: line.photos.map((photo) => ({
           publicId: photo.publicId,
           assetId: photo.assetId,
@@ -629,6 +637,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
   }
 
   async function saveVehicleCheck(shouldComplete: boolean) {
+    if (isSaving) return;
     if (hasPendingPhotoUploads) {
       toast.error(
         pendingPhotoUploadCount > 1
@@ -644,7 +653,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
     setIsSaving(true);
     try {
-      const payload = buildPayload();
+      const payload = { ...buildPayload(), finalizeSimpleCheck: isSimple && shouldComplete ? true : undefined };
       const existingItemIds = new Set(initialVehicleCheck?.items.map((item) => item.id));
       const savedVehicleCheck = initialVehicleCheck
         ? await businessService.updateVehicleCheck(initialVehicleCheck.id, {
@@ -656,15 +665,15 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
               id: existingItemIds.has(lines[index].id) ? lines[index].id : null,
             })),
           })
-        : await businessService.createVehicleCheck(payload);
+        : await businessService.createVehicleCheck({ ...payload, expectedMode: checkMode });
 
-      const finalVehicleCheck = shouldComplete
+      const finalVehicleCheck = shouldComplete && !isSimple
         ? await businessService.completeVehicleCheck(savedVehicleCheck.id)
         : savedVehicleCheck;
 
       toast.success(
         shouldComplete
-          ? "Controle terrain termine. Il est maintenant a analyser."
+          ? isSimple ? "Contrôle terminé." : "Contrôle terrain terminé. Il est maintenant à analyser."
           : isCompletedEdit
             ? "Controle modifie avec succes."
             : "Brouillon enregistre avec succes.",
@@ -757,7 +766,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       }
     }
 
-    setActiveStep((current) => Math.min(current + 1, formSteps.length - 1));
+    setActiveStep((current) => Math.min(current + 1, steps.length - 1));
   }
 
   function goToPreviousStep() {
@@ -785,13 +794,15 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
     }
   }
 
-  const isLastStep = activeStep === formSteps.length - 1;
-  const repairRecap = <RecordedRepairs lines={lines} repairTypes={repairTypes} vehicleParts={vehicleParts} />;
+  const isLastStep = activeStep === steps.length - 1;
+  const repairRecap = <RecordedRepairs isSimple={isSimple} lines={lines} repairTypes={repairTypes} vehicleParts={vehicleParts} />;
 
   return (
     <form className="scroll-mt-16 space-y-4 pb-24 md:space-y-6 md:pb-0" ref={formRef} onSubmit={handleSubmit}>
       <StepHeader
         activeStep={activeStep}
+        isSimple={isSimple}
+        steps={steps}
         manufacturerName={selectedManufacturer?.name}
         vehiclePlate={
           licensePlate
@@ -990,7 +1001,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
               {lines.length === 0 ? "Aucun dégât saisi" : lines.length === 1 ? "1 dégât saisi" : `${lines.length} dégâts saisis`}
             </p>
           </div>
-          <Button className="shrink-0 border-avis-blue/25 text-avis-blue hover:bg-avis-blue/5 focus-visible:outline-2 focus-visible:outline-avis-blue" disabled={!repairTypes.length} type="button" variant="outline" onClick={() => openRepairSheet()}>
+          <Button className="shrink-0 border-avis-blue/25 text-avis-blue hover:bg-avis-blue/5 focus-visible:outline-2 focus-visible:outline-avis-blue" disabled={isSimple ? !vehicleParts.length : !repairTypes.length} type="button" variant="outline" onClick={() => openRepairSheet()}>
             <Plus aria-hidden="true" className="h-4 w-4" />
             Ajouter manuellement
           </Button>
@@ -1011,7 +1022,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
           ) : null}
           {!lines.length ? (
             <p className="text-sm text-slate-600">
-              Tu peux passer à l’étape suivante si tu n’as relevé aucun dégât.
+              {isSimple ? "Tu peux terminer le contrôle si tu n’as relevé aucun dégât." : "Tu peux passer à l’étape suivante si tu n’as relevé aucun dégât."}
             </p>
           ) : null}
           {lines.length > 0 ? <h3 className="pt-1 text-sm font-semibold text-slate-900">Détail des dégâts saisis</h3> : null}
@@ -1028,7 +1039,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
             return (
               <div key={line.id}>
-                <div className={`flex min-h-28 overflow-hidden rounded-lg border bg-white md:hidden ${borderClass}`}>
+                <div className={`flex min-h-28 overflow-hidden rounded-lg border bg-white ${isSimple ? "" : "md:hidden"} ${borderClass}`}>
                   <button
                     aria-label={
                       firstPhoto
@@ -1070,9 +1081,9 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                       <p className="mt-0.5 truncate text-sm font-semibold text-gray-950">
                         {vehiclePartName}
                       </p>
-                      <p className="truncate text-xs text-gray-500">
-                        {repairTypeName}
-                      </p>
+                      {isSimple ? (
+                        <RetainedCheckbox checked={line.retained} label={vehiclePartName} onChange={(retained) => updateLine(line.id, { retained })} />
+                      ) : <p className="truncate text-xs text-gray-500">{repairTypeName}</p>}
                     </div>
                     {errorMessages.length > 0 ? (
                       <p className="text-xs font-medium text-red-700">{errorMessages.join(" ")}</p>
@@ -1111,7 +1122,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                   </div>
                 </div>
 
-                <details className={`group hidden overflow-hidden rounded-lg border bg-white md:block ${borderClass}`}>
+                {!isSimple ? <details className={`group hidden overflow-hidden rounded-lg border bg-white md:block ${borderClass}`}>
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition hover:bg-gray-50">
                     <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-md border border-gray-200 bg-gray-50">
                       {firstPhoto ? (
@@ -1193,7 +1204,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
                     />
 
                   </div>
-                </details>
+                </details> : null}
               </div>
             );
           })}
@@ -1252,6 +1263,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
       {repairZoneToChoose ? (
         <RepairZonePicker
+          isSimple={isSimple}
           zone={repairZoneToChoose}
           lines={lines.filter((line) => line.vehiclePartId === repairZoneToChoose.id)}
           repairTypes={repairTypes}
@@ -1270,6 +1282,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
             (photoUploadCounts[`repair-sheet:${repairSheetLine.id}`] ?? 0) > 0
           }
           isEditing={Boolean(repairSheetEditingId)}
+          isSimple={isSimple}
           line={repairSheetLine}
           repairTypes={repairTypes}
           vehicleParts={vehicleParts}
@@ -1304,6 +1317,7 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
       {isRecapOpen ? (
         <ValidationRecap
           city={city}
+          isSimple={isSimple}
           isSaving={isSaving}
           licensePlate={licensePlate}
           licensePlateCountry={licensePlateCountry}
@@ -1322,12 +1336,16 @@ export function VehicleCheckForm({ initialVehicleCheck }: VehicleCheckFormProps)
 
 function StepHeader({
   activeStep,
+  isSimple,
+  steps,
   manufacturerName,
   vehiclePlate,
   onEditVehicle,
   onStepClick,
 }: {
   activeStep: number;
+  isSimple: boolean;
+  steps: typeof formSteps;
   manufacturerName?: string;
   vehiclePlate: string;
   onEditVehicle: () => void;
@@ -1342,20 +1360,21 @@ function StepHeader({
           <div className="min-w-0">
             <div className="flex items-baseline gap-2 md:hidden">
               <p className="shrink-0 text-[10px] font-semibold uppercase text-gray-500">
-                {activeStep + 1}/{formSteps.length}
+                {activeStep + 1}/{steps.length}
               </p>
               <h2 className="truncate text-sm font-semibold text-gray-950">
-                {formSteps[activeStep].title}
+                {steps[activeStep].title}
               </h2>
+              {isSimple ? <span className="ml-auto text-[10px] font-semibold text-avis-blue">Contrôle simple</span> : null}
             </div>
             <div className="hidden md:block">
               <p className="text-xs font-medium uppercase text-gray-500">
-                Etape {activeStep + 1} sur {formSteps.length}
+                {isSimple ? "Contrôle simple · " : ""}Étape {activeStep + 1} sur {steps.length}
               </p>
               <h2 className="mt-1 text-lg font-semibold text-gray-950">
-                {formSteps[activeStep].title}
+                {steps[activeStep].title}
               </h2>
-              <p className="mt-1 text-sm text-gray-500">{formSteps[activeStep].description}</p>
+              <p className="mt-1 text-sm text-gray-500">{steps[activeStep].description}</p>
             </div>
           </div>
 
@@ -1388,8 +1407,8 @@ function StepHeader({
             </div>
           ) : null}
         </div>
-        <div className="grid grid-cols-4 gap-1.5 md:gap-2">
-          {formSteps.map((step, index) => {
+        <div className={`grid gap-1.5 md:gap-2 ${isSimple ? "grid-cols-3" : "grid-cols-4"}`}>
+          {steps.map((step, index) => {
             const isActive = index === activeStep;
             const isDone = index < activeStep;
 
@@ -1486,7 +1505,8 @@ function StepActions({
         {!isCompletedEdit ? (
           <Button disabled={isSaving} type="button" onClick={onValidate}>
             <CheckCircle2 className="h-4 w-4" />
-            Terminer le controle
+            <span className="sm:hidden">Terminer</span>
+            <span className="hidden sm:inline">Terminer le contrôle</span>
           </Button>
         ) : null}
       </div>
@@ -1495,12 +1515,14 @@ function StepActions({
 }
 
 function RepairZonePicker({
+  isSimple,
   zone,
   lines,
   repairTypes,
   onSelect,
   onClose,
 }: {
+  isSimple: boolean;
   zone: VehiclePart;
   lines: DraftRepairLine[];
   repairTypes: RepairType[];
@@ -1522,12 +1544,12 @@ function RepairZonePicker({
           </Button>
         </div>
         <ul className="divide-y divide-gray-100 rounded-md border border-gray-200">
-          {lines.map((line) => (
+          {lines.map((line, index) => (
             <li key={line.id}>
               <button className="flex min-h-12 w-full items-center justify-between gap-3 p-3 text-left hover:bg-avis-blue/5" type="button" onClick={() => onSelect(line)}>
                 <span className="min-w-0">
                   <span className="block text-sm font-medium text-gray-950">
-                    {repairTypes.find((type) => type.id === line.repairTypeId)?.name ?? "Réparation"}
+                    {isSimple ? `Dégât ${index + 1}` : repairTypes.find((type) => type.id === line.repairTypeId)?.name ?? "Réparation"}
                   </span>
                   {line.comment.trim() ? <span className="block truncate text-xs text-gray-600">{line.comment}</span> : null}
                 </span>
@@ -1546,6 +1568,7 @@ function RepairZonePicker({
 function RepairBottomSheet({
   errors,
   isEditing,
+  isSimple,
   isPhotoUploading,
   line,
   otherZonePhotoCount,
@@ -1564,6 +1587,7 @@ function RepairBottomSheet({
 }: {
   errors: RepairLineErrors;
   isEditing: boolean;
+  isSimple: boolean;
   isPhotoUploading: boolean;
   line: DraftRepairLine;
   otherZonePhotoCount: number;
@@ -1603,6 +1627,7 @@ function RepairBottomSheet({
         <div className="max-h-[calc(94vh-112px)] space-y-3 overflow-x-hidden overflow-y-auto p-4 pt-3 md:max-h-[calc(100dvh-112px)]">
           <RepairEditorFields
             errors={errors}
+            isSimple={isSimple}
             layout="sheet"
             line={line}
             otherZonePhotoCount={otherZonePhotoCount}
@@ -1638,6 +1663,7 @@ function RepairBottomSheet({
 
 function RepairEditorFields({
   errors,
+  isSimple = false,
   layout = "default",
   line,
   otherZonePhotoCount,
@@ -1653,6 +1679,7 @@ function RepairEditorFields({
   onRepairTypeChange,
 }: {
   errors: RepairLineErrors;
+  isSimple?: boolean;
   layout?: "default" | "sheet";
   line: DraftRepairLine;
   otherZonePhotoCount: number;
@@ -1698,7 +1725,7 @@ function RepairEditorFields({
           ) : null}
         </div>
 
-        <div className="min-w-0 space-y-2">
+        {!isSimple ? <div className="min-w-0 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <Label htmlFor={`${fieldId}-type`}>Type de réparation</Label>
             {isSuggestedType ? <span className="text-xs font-medium text-avis-blue">Suggéré pour cet élément</span> : null}
@@ -1725,7 +1752,7 @@ function RepairEditorFields({
               {errors.repairType}
             </p>
           ) : null}
-        </div>
+        </div> : null}
       </div>
 
       {errors.quantity ? (
@@ -1748,9 +1775,15 @@ function RepairEditorFields({
       />
       {errors.photos ? <p className="text-xs font-medium text-red-700" role="alert">{errors.photos}</p> : null}
 
+      {isSimple ? (
+        <div className="rounded-md border border-avis-blue/20 bg-avis-blue-surface px-3">
+          <RetainedCheckbox checked={line.retained} onChange={(retained) => onPatch({ retained })} />
+        </div>
+      ) : null}
+
       <details className="group/repair-options rounded-md border border-gray-200">
         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium text-gray-700">
-          <span>{line.partOrderRequired ? "Détails · Pièce à commander" : line.comment.trim() ? "Détails · Commentaire ajouté" : "Commentaire ou pièce à commander"}</span>
+          <span>{isSimple ? "Commentaire" : line.partOrderRequired ? "Détails · Pièce à commander" : line.comment.trim() ? "Détails · Commentaire ajouté" : "Commentaire ou pièce à commander"}</span>
           <ChevronDown className="h-4 w-4 shrink-0 text-gray-400 group-open/repair-options:rotate-180" />
         </summary>
         <div className="space-y-3 border-t border-gray-100 p-3">
@@ -1764,7 +1797,7 @@ function RepairEditorFields({
               onChange={(event) => onPatch({ comment: event.target.value })}
             />
           </div>
-          <label className="flex min-h-11 items-center gap-3 text-sm text-gray-700">
+          {!isSimple ? <label className="flex min-h-11 items-center gap-3 text-sm text-gray-700">
             <input
               checked={line.partOrderRequired}
               className="h-4 w-4 accent-avis-blue"
@@ -1772,7 +1805,7 @@ function RepairEditorFields({
               onChange={(event) => onPatch({ partOrderRequired: event.target.checked })}
             />
             <span>Pièce à commander</span>
-          </label>
+          </label> : null}
         </div>
       </details>
     </div>
@@ -2249,11 +2282,28 @@ function VehiclePartAutocomplete({
   );
 }
 
+function RetainedCheckbox({ checked, label, onChange }: { checked: boolean; label?: string; onChange: (checked: boolean) => void }) {
+  return (
+    <label className="flex min-h-11 w-fit cursor-pointer items-center gap-2 text-sm font-medium text-avis-blue">
+      <input
+        aria-label={label ? `À retenir — ${label}` : undefined}
+        checked={checked}
+        className="size-4 accent-avis-blue"
+        type="checkbox"
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      À retenir
+    </label>
+  );
+}
+
 function RecordedRepairs({
+  isSimple,
   lines,
   repairTypes,
   vehicleParts,
 }: {
+  isSimple: boolean;
   lines: DraftRepairLine[];
   repairTypes: RepairType[];
   vehicleParts: VehiclePart[];
@@ -2271,10 +2321,14 @@ function RecordedRepairs({
 
         return (
           <li className="space-y-1 p-3" key={line.id}>
-            {vehiclePart ? <p className="text-sm text-gray-500">{vehiclePart.name}</p> : null}
-            <p className="text-sm font-semibold text-gray-950">
-              {repairType?.name ?? "Réparation"}
-            </p>
+            {isSimple ? (
+              <p className="text-sm font-semibold text-gray-950">{vehiclePart?.name ?? "Dégât"} · <span className="font-medium text-slate-600">{line.retained ? "Retenu" : "Non retenu"}</span></p>
+            ) : (
+              <>
+                {vehiclePart ? <p className="text-sm text-gray-500">{vehiclePart.name}</p> : null}
+                <p className="text-sm font-semibold text-gray-950">{repairType?.name ?? "Réparation"}</p>
+              </>
+            )}
             {line.comment.trim() ? <p className="text-sm text-gray-600">{line.comment}</p> : null}
             {photoCount > 0 ? <p className="text-xs text-gray-500">{photoCount} photo{photoCount > 1 ? "s" : ""}</p> : null}
             {line.partOrderRequired ? <PartOrderDraftBadge /> : null}
@@ -2296,6 +2350,7 @@ function PartOrderDraftBadge({ inline = false }: { inline?: boolean }) {
 function ValidationRecap({
   children,
   city,
+  isSimple,
   isSaving,
   licensePlate,
   licensePlateCountry,
@@ -2307,6 +2362,7 @@ function ValidationRecap({
 }: {
   children: ReactNode;
   city: string;
+  isSimple: boolean;
   isSaving: boolean;
   licensePlate: string;
   licensePlateCountry: string;
@@ -2324,9 +2380,9 @@ function ValidationRecap({
             <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md bg-avis-blue-surface text-avis-blue">
               <FileText className="h-5 w-5" />
             </div>
-            <h2 className="text-lg font-semibold text-gray-950">Recapitulatif avant fin du controle terrain</h2>
+            <h2 className="text-lg font-semibold text-gray-950">Récapitulatif du contrôle</h2>
             <p className="mt-1 text-sm text-gray-500">
-              Verifie les informations avant de valider le controle.
+              {isSimple ? "Vérifie les dégâts retenus avant de terminer." : "Vérifie les informations avant de valider le contrôle."}
             </p>
           </div>
           <button
@@ -2359,10 +2415,12 @@ function ValidationRecap({
             {children}
           </div>
 
-          <div className="rounded-md bg-gray-50 p-3">
-            <p className="text-xs font-medium uppercase text-gray-500">Observations</p>
-            <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{notes.trim() ? notes : "-"}</p>
-          </div>
+          {!isSimple || notes.trim() ? (
+            <div className="rounded-md bg-gray-50 p-3">
+              <p className="text-xs font-medium uppercase text-gray-500">Observations</p>
+              <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700">{notes.trim() ? notes : "-"}</p>
+            </div>
+          ) : null}
         </div>
 
         <div className="sticky bottom-0 grid grid-cols-2 gap-2 border-t border-gray-100 bg-white p-4">
@@ -2371,7 +2429,7 @@ function ValidationRecap({
           </Button>
           <Button disabled={isSaving} type="button" onClick={onConfirm}>
             <CheckCircle2 className="h-4 w-4" />
-            {isSaving ? "Finalisation..." : "Confirmer la fin du controle"}
+            {isSaving ? "Finalisation..." : "Confirmer la fin du contrôle"}
           </Button>
         </div>
       </div>

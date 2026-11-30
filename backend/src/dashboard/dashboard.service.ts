@@ -7,6 +7,7 @@ import {
   RepairExecutionMode,
   Role,
   VehicleCheckItemOperationalStatus,
+  VehicleCheckMode,
   VehicleCheckStatus,
 } from '../../prisma/generated/client.cjs';
 import type { CurrentUserPayload } from '../common/decorators/current-user.decorator';
@@ -532,18 +533,9 @@ export class DashboardService {
     user: CurrentUserPayload,
     query: DashboardQueryDto = {},
   ): Prisma.VehicleCheckItemWhereInput {
-    const vehicleCheckScope = this.vehicleCheckScope(user, query);
-    const baseWhere: Prisma.VehicleCheckItemWhereInput = {
-      operationalStatus: VehicleCheckItemOperationalStatus.ACTIVE,
-    };
-
-    if (!Object.keys(vehicleCheckScope).length) {
-      return baseWhere;
-    }
-
     return {
-      ...baseWhere,
-      vehicleCheck: vehicleCheckScope,
+      operationalStatus: VehicleCheckItemOperationalStatus.ACTIVE,
+      vehicleCheck: { ...this.vehicleCheckScope(user, query), mode: VehicleCheckMode.FULL },
     };
   }
 

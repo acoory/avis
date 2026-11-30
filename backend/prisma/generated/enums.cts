@@ -30,6 +30,14 @@ export const VehicleCheckStatus = {
 export type VehicleCheckStatus = (typeof VehicleCheckStatus)[keyof typeof VehicleCheckStatus]
 
 
+export const VehicleCheckMode = {
+  FULL: 'FULL',
+  SIMPLE: 'SIMPLE'
+} as const
+
+export type VehicleCheckMode = (typeof VehicleCheckMode)[keyof typeof VehicleCheckMode]
+
+
 export const RepairDecisionStatus = {
   ACCEPTED: 'ACCEPTED',
   TO_CHECK: 'TO_CHECK',

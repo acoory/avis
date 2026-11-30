@@ -63,6 +63,7 @@ export type VehicleCheckMinAggregateOutputType = {
   checkDate: Date | null
   city: string | null
   status: $Enums.VehicleCheckStatus | null
+  mode: $Enums.VehicleCheckMode | null
   totalInternalSavingAmount: runtime.Decimal | null
   totalInternalCost: runtime.Decimal | null
   totalExternalCost: runtime.Decimal | null
@@ -93,6 +94,7 @@ export type VehicleCheckMaxAggregateOutputType = {
   checkDate: Date | null
   city: string | null
   status: $Enums.VehicleCheckStatus | null
+  mode: $Enums.VehicleCheckMode | null
   totalInternalSavingAmount: runtime.Decimal | null
   totalInternalCost: runtime.Decimal | null
   totalExternalCost: runtime.Decimal | null
@@ -123,6 +125,7 @@ export type VehicleCheckCountAggregateOutputType = {
   checkDate: number
   city: number
   status: number
+  mode: number
   totalInternalSavingAmount: number
   totalInternalCost: number
   totalExternalCost: number
@@ -177,6 +180,7 @@ export type VehicleCheckMinAggregateInputType = {
   checkDate?: true
   city?: true
   status?: true
+  mode?: true
   totalInternalSavingAmount?: true
   totalInternalCost?: true
   totalExternalCost?: true
@@ -207,6 +211,7 @@ export type VehicleCheckMaxAggregateInputType = {
   checkDate?: true
   city?: true
   status?: true
+  mode?: true
   totalInternalSavingAmount?: true
   totalInternalCost?: true
   totalExternalCost?: true
@@ -237,6 +242,7 @@ export type VehicleCheckCountAggregateInputType = {
   checkDate?: true
   city?: true
   status?: true
+  mode?: true
   totalInternalSavingAmount?: true
   totalInternalCost?: true
   totalExternalCost?: true
@@ -354,6 +360,7 @@ export type VehicleCheckGroupByOutputType = {
   checkDate: Date
   city: string
   status: $Enums.VehicleCheckStatus
+  mode: $Enums.VehicleCheckMode
   totalInternalSavingAmount: runtime.Decimal
   totalInternalCost: runtime.Decimal
   totalExternalCost: runtime.Decimal
@@ -407,6 +414,7 @@ export type VehicleCheckWhereInput = {
   checkDate?: Prisma.DateTimeFilter<"VehicleCheck"> | Date | string
   city?: Prisma.StringFilter<"VehicleCheck"> | string
   status?: Prisma.EnumVehicleCheckStatusFilter<"VehicleCheck"> | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFilter<"VehicleCheck"> | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -447,6 +455,7 @@ export type VehicleCheckOrderByWithRelationInput = {
   checkDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   totalInternalSavingAmount?: Prisma.SortOrder
   totalInternalCost?: Prisma.SortOrder
   totalExternalCost?: Prisma.SortOrder
@@ -491,6 +500,7 @@ export type VehicleCheckWhereUniqueInput = Prisma.AtLeast<{
   checkDate?: Prisma.DateTimeFilter<"VehicleCheck"> | Date | string
   city?: Prisma.StringFilter<"VehicleCheck"> | string
   status?: Prisma.EnumVehicleCheckStatusFilter<"VehicleCheck"> | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFilter<"VehicleCheck"> | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -531,6 +541,7 @@ export type VehicleCheckOrderByWithAggregationInput = {
   checkDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   totalInternalSavingAmount?: Prisma.SortOrder
   totalInternalCost?: Prisma.SortOrder
   totalExternalCost?: Prisma.SortOrder
@@ -569,6 +580,7 @@ export type VehicleCheckScalarWhereWithAggregatesInput = {
   checkDate?: Prisma.DateTimeWithAggregatesFilter<"VehicleCheck"> | Date | string
   city?: Prisma.StringWithAggregatesFilter<"VehicleCheck"> | string
   status?: Prisma.EnumVehicleCheckStatusWithAggregatesFilter<"VehicleCheck"> | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeWithAggregatesFilter<"VehicleCheck"> | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalWithAggregatesFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalWithAggregatesFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalWithAggregatesFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -595,6 +607,7 @@ export type VehicleCheckCreateInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -635,6 +648,7 @@ export type VehicleCheckUncheckedCreateInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -667,6 +681,7 @@ export type VehicleCheckUpdateInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -707,6 +722,7 @@ export type VehicleCheckUncheckedUpdateInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -743,6 +759,7 @@ export type VehicleCheckCreateManyInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -769,6 +786,7 @@ export type VehicleCheckUpdateManyMutationInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -799,6 +817,7 @@ export type VehicleCheckUncheckedUpdateManyInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -844,6 +863,7 @@ export type VehicleCheckCountOrderByAggregateInput = {
   checkDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   totalInternalSavingAmount?: Prisma.SortOrder
   totalInternalCost?: Prisma.SortOrder
   totalExternalCost?: Prisma.SortOrder
@@ -885,6 +905,7 @@ export type VehicleCheckMaxOrderByAggregateInput = {
   checkDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   totalInternalSavingAmount?: Prisma.SortOrder
   totalInternalCost?: Prisma.SortOrder
   totalExternalCost?: Prisma.SortOrder
@@ -915,6 +936,7 @@ export type VehicleCheckMinOrderByAggregateInput = {
   checkDate?: Prisma.SortOrder
   city?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  mode?: Prisma.SortOrder
   totalInternalSavingAmount?: Prisma.SortOrder
   totalInternalCost?: Prisma.SortOrder
   totalExternalCost?: Prisma.SortOrder
@@ -1236,6 +1258,7 @@ export type VehicleCheckCreateWithoutCollaboratorInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1274,6 +1297,7 @@ export type VehicleCheckUncheckedCreateWithoutCollaboratorInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1339,6 +1363,7 @@ export type VehicleCheckScalarWhereInput = {
   checkDate?: Prisma.DateTimeFilter<"VehicleCheck"> | Date | string
   city?: Prisma.StringFilter<"VehicleCheck"> | string
   status?: Prisma.EnumVehicleCheckStatusFilter<"VehicleCheck"> | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFilter<"VehicleCheck"> | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFilter<"VehicleCheck"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1365,6 +1390,7 @@ export type VehicleCheckCreateWithoutAgencyInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1403,6 +1429,7 @@ export type VehicleCheckUncheckedCreateWithoutAgencyInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1461,6 +1488,7 @@ export type VehicleCheckCreateWithoutManufacturerInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1499,6 +1527,7 @@ export type VehicleCheckUncheckedCreateWithoutManufacturerInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1557,6 +1586,7 @@ export type VehicleCheckCreateWithoutVehicleModelInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1595,6 +1625,7 @@ export type VehicleCheckUncheckedCreateWithoutVehicleModelInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1653,6 +1684,7 @@ export type VehicleCheckCreateWithoutPublicShareInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1692,6 +1724,7 @@ export type VehicleCheckUncheckedCreateWithoutPublicShareInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1739,6 +1772,7 @@ export type VehicleCheckUpdateWithoutPublicShareInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1778,6 +1812,7 @@ export type VehicleCheckUncheckedUpdateWithoutPublicShareInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1809,6 +1844,7 @@ export type VehicleCheckCreateWithoutDecisionSharesInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1848,6 +1884,7 @@ export type VehicleCheckUncheckedCreateWithoutDecisionSharesInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1895,6 +1932,7 @@ export type VehicleCheckUpdateWithoutDecisionSharesInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1934,6 +1972,7 @@ export type VehicleCheckUncheckedUpdateWithoutDecisionSharesInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1965,6 +2004,7 @@ export type VehicleCheckCreateWithoutConversationInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2004,6 +2044,7 @@ export type VehicleCheckUncheckedCreateWithoutConversationInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2051,6 +2092,7 @@ export type VehicleCheckUpdateWithoutConversationInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2090,6 +2132,7 @@ export type VehicleCheckUncheckedUpdateWithoutConversationInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2121,6 +2164,7 @@ export type VehicleCheckCreateWithoutNotificationsInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2160,6 +2204,7 @@ export type VehicleCheckUncheckedCreateWithoutNotificationsInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2207,6 +2252,7 @@ export type VehicleCheckUpdateWithoutNotificationsInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2246,6 +2292,7 @@ export type VehicleCheckUncheckedUpdateWithoutNotificationsInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2277,6 +2324,7 @@ export type VehicleCheckCreateWithoutItemsInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2316,6 +2364,7 @@ export type VehicleCheckUncheckedCreateWithoutItemsInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2363,6 +2412,7 @@ export type VehicleCheckUpdateWithoutItemsInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2402,6 +2452,7 @@ export type VehicleCheckUncheckedUpdateWithoutItemsInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2433,6 +2484,7 @@ export type VehicleCheckCreateWithoutExternalQuotesInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2472,6 +2524,7 @@ export type VehicleCheckUncheckedCreateWithoutExternalQuotesInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2519,6 +2572,7 @@ export type VehicleCheckUpdateWithoutExternalQuotesInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2558,6 +2612,7 @@ export type VehicleCheckUncheckedUpdateWithoutExternalQuotesInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2592,6 +2647,7 @@ export type VehicleCheckCreateManyCollaboratorInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2618,6 +2674,7 @@ export type VehicleCheckUpdateWithoutCollaboratorInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2656,6 +2713,7 @@ export type VehicleCheckUncheckedUpdateWithoutCollaboratorInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2691,6 +2749,7 @@ export type VehicleCheckUncheckedUpdateManyWithoutCollaboratorInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2720,6 +2779,7 @@ export type VehicleCheckCreateManyAgencyInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2746,6 +2806,7 @@ export type VehicleCheckUpdateWithoutAgencyInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2784,6 +2845,7 @@ export type VehicleCheckUncheckedUpdateWithoutAgencyInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2819,6 +2881,7 @@ export type VehicleCheckUncheckedUpdateManyWithoutAgencyInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2848,6 +2911,7 @@ export type VehicleCheckCreateManyManufacturerInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2874,6 +2938,7 @@ export type VehicleCheckUpdateWithoutManufacturerInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2912,6 +2977,7 @@ export type VehicleCheckUncheckedUpdateWithoutManufacturerInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2947,6 +3013,7 @@ export type VehicleCheckUncheckedUpdateManyWithoutManufacturerInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -2976,6 +3043,7 @@ export type VehicleCheckCreateManyVehicleModelInput = {
   checkDate?: Date | string
   city: string
   status?: $Enums.VehicleCheckStatus
+  mode?: $Enums.VehicleCheckMode
   totalInternalSavingAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3002,6 +3070,7 @@ export type VehicleCheckUpdateWithoutVehicleModelInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3040,6 +3109,7 @@ export type VehicleCheckUncheckedUpdateWithoutVehicleModelInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3075,6 +3145,7 @@ export type VehicleCheckUncheckedUpdateManyWithoutVehicleModelInput = {
   checkDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   city?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumVehicleCheckStatusFieldUpdateOperationsInput | $Enums.VehicleCheckStatus
+  mode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   totalInternalSavingAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalInternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   totalExternalCost?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -3163,6 +3234,7 @@ export type VehicleCheckSelect<ExtArgs extends runtime.Types.Extensions.Internal
   checkDate?: boolean
   city?: boolean
   status?: boolean
+  mode?: boolean
   totalInternalSavingAmount?: boolean
   totalInternalCost?: boolean
   totalExternalCost?: boolean
@@ -3204,6 +3276,7 @@ export type VehicleCheckSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   checkDate?: boolean
   city?: boolean
   status?: boolean
+  mode?: boolean
   totalInternalSavingAmount?: boolean
   totalInternalCost?: boolean
   totalExternalCost?: boolean
@@ -3238,6 +3311,7 @@ export type VehicleCheckSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   checkDate?: boolean
   city?: boolean
   status?: boolean
+  mode?: boolean
   totalInternalSavingAmount?: boolean
   totalInternalCost?: boolean
   totalExternalCost?: boolean
@@ -3272,6 +3346,7 @@ export type VehicleCheckSelectScalar = {
   checkDate?: boolean
   city?: boolean
   status?: boolean
+  mode?: boolean
   totalInternalSavingAmount?: boolean
   totalInternalCost?: boolean
   totalExternalCost?: boolean
@@ -3287,7 +3362,7 @@ export type VehicleCheckSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VehicleCheckOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "checkNumber" | "collaboratorId" | "agencyId" | "manufacturerId" | "vehicleModelId" | "licensePlate" | "licensePlateRaw" | "licensePlateCountry" | "licensePlateRecognitionConfidence" | "mileage" | "checkDate" | "city" | "status" | "totalInternalSavingAmount" | "totalInternalCost" | "totalExternalCost" | "totalDifferenceAmount" | "constructorAllowanceAmount" | "allowanceDifferenceAmount" | "decisionSummary" | "notes" | "fieldCompletedAt" | "summaryFinalizedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vehicleCheck"]>
+export type VehicleCheckOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "checkNumber" | "collaboratorId" | "agencyId" | "manufacturerId" | "vehicleModelId" | "licensePlate" | "licensePlateRaw" | "licensePlateCountry" | "licensePlateRecognitionConfidence" | "mileage" | "checkDate" | "city" | "status" | "mode" | "totalInternalSavingAmount" | "totalInternalCost" | "totalExternalCost" | "totalDifferenceAmount" | "constructorAllowanceAmount" | "allowanceDifferenceAmount" | "decisionSummary" | "notes" | "fieldCompletedAt" | "summaryFinalizedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["vehicleCheck"]>
 export type VehicleCheckInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   collaborator?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   agency?: boolean | Prisma.AgencyDefaultArgs<ExtArgs>
@@ -3343,6 +3418,7 @@ export type $VehicleCheckPayload<ExtArgs extends runtime.Types.Extensions.Intern
     checkDate: Date
     city: string
     status: $Enums.VehicleCheckStatus
+    mode: $Enums.VehicleCheckMode
     totalInternalSavingAmount: runtime.Decimal
     totalInternalCost: runtime.Decimal
     totalExternalCost: runtime.Decimal
@@ -3803,6 +3879,7 @@ export interface VehicleCheckFieldRefs {
   readonly checkDate: Prisma.FieldRef<"VehicleCheck", 'DateTime'>
   readonly city: Prisma.FieldRef<"VehicleCheck", 'String'>
   readonly status: Prisma.FieldRef<"VehicleCheck", 'VehicleCheckStatus'>
+  readonly mode: Prisma.FieldRef<"VehicleCheck", 'VehicleCheckMode'>
   readonly totalInternalSavingAmount: Prisma.FieldRef<"VehicleCheck", 'Decimal'>
   readonly totalInternalCost: Prisma.FieldRef<"VehicleCheck", 'Decimal'>
   readonly totalExternalCost: Prisma.FieldRef<"VehicleCheck", 'Decimal'>

@@ -1,6 +1,7 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
   IsInt,
   IsNotEmpty,
@@ -14,15 +15,19 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { RepairDecisionItemDto } from '../../repair-decisions/dto/repair-decision-item.dto';
+import { VehicleCheckItemDto } from './vehicle-check-item.dto';
 
-class UpdateVehicleCheckItemDto extends RepairDecisionItemDto {
+class UpdateVehicleCheckItemDto extends VehicleCheckItemDto {
   @IsOptional()
   @IsUUID()
   id?: string | null;
 }
 
 export class UpdateVehicleCheckDto {
+  @IsOptional()
+  @IsBoolean()
+  finalizeSimpleCheck?: boolean;
+
   @IsOptional()
   @IsDateString()
   expectedUpdatedAt?: string;

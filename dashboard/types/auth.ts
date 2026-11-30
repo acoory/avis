@@ -1,4 +1,5 @@
 export type Role = "ADMIN" | "MANAGER" | "COLLABORATOR";
+export type VehicleCheckMode = "FULL" | "SIMPLE";
 
 export type User = {
   id: string;
@@ -6,6 +7,7 @@ export type User = {
   firstName: string;
   lastName: string;
   role: Role;
+  vehicleCheckMode: VehicleCheckMode;
 };
 
 export type LoginPayload = {

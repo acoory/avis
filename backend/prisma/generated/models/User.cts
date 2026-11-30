@@ -45,6 +45,7 @@ export type UserMinAggregateOutputType = {
   firstName: string | null
   lastName: string | null
   role: $Enums.Role | null
+  vehicleCheckMode: $Enums.VehicleCheckMode | null
   refreshTokenHash: string | null
   publicAccessCodeHash: string | null
   publicAccessCodeEncrypted: string | null
@@ -69,6 +70,7 @@ export type UserMaxAggregateOutputType = {
   firstName: string | null
   lastName: string | null
   role: $Enums.Role | null
+  vehicleCheckMode: $Enums.VehicleCheckMode | null
   refreshTokenHash: string | null
   publicAccessCodeHash: string | null
   publicAccessCodeEncrypted: string | null
@@ -93,6 +95,7 @@ export type UserCountAggregateOutputType = {
   firstName: number
   lastName: number
   role: number
+  vehicleCheckMode: number
   refreshTokenHash: number
   publicAccessCodeHash: number
   publicAccessCodeEncrypted: number
@@ -131,6 +134,7 @@ export type UserMinAggregateInputType = {
   firstName?: true
   lastName?: true
   role?: true
+  vehicleCheckMode?: true
   refreshTokenHash?: true
   publicAccessCodeHash?: true
   publicAccessCodeEncrypted?: true
@@ -155,6 +159,7 @@ export type UserMaxAggregateInputType = {
   firstName?: true
   lastName?: true
   role?: true
+  vehicleCheckMode?: true
   refreshTokenHash?: true
   publicAccessCodeHash?: true
   publicAccessCodeEncrypted?: true
@@ -179,6 +184,7 @@ export type UserCountAggregateInputType = {
   firstName?: true
   lastName?: true
   role?: true
+  vehicleCheckMode?: true
   refreshTokenHash?: true
   publicAccessCodeHash?: true
   publicAccessCodeEncrypted?: true
@@ -290,6 +296,7 @@ export type UserGroupByOutputType = {
   firstName: string
   lastName: string
   role: $Enums.Role
+  vehicleCheckMode: $Enums.VehicleCheckMode
   refreshTokenHash: string | null
   publicAccessCodeHash: string | null
   publicAccessCodeEncrypted: string | null
@@ -337,6 +344,7 @@ export type UserWhereInput = {
   firstName?: Prisma.StringFilter<"User"> | string
   lastName?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFilter<"User"> | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.StringNullableFilter<"User"> | string | null
   publicAccessCodeHash?: Prisma.StringNullableFilter<"User"> | string | null
   publicAccessCodeEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
@@ -390,6 +398,7 @@ export type UserOrderByWithRelationInput = {
   firstName?: Prisma.SortOrder
   lastName?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  vehicleCheckMode?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   publicAccessCodeHash?: Prisma.SortOrderInput | Prisma.SortOrder
   publicAccessCodeEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -447,6 +456,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   firstName?: Prisma.StringFilter<"User"> | string
   lastName?: Prisma.StringFilter<"User"> | string
   role?: Prisma.EnumRoleFilter<"User"> | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFilter<"User"> | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.StringNullableFilter<"User"> | string | null
   publicAccessCodeHash?: Prisma.StringNullableFilter<"User"> | string | null
   publicAccessCodeEncrypted?: Prisma.StringNullableFilter<"User"> | string | null
@@ -499,6 +509,7 @@ export type UserOrderByWithAggregationInput = {
   firstName?: Prisma.SortOrder
   lastName?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  vehicleCheckMode?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrderInput | Prisma.SortOrder
   publicAccessCodeHash?: Prisma.SortOrderInput | Prisma.SortOrder
   publicAccessCodeEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -531,6 +542,7 @@ export type UserScalarWhereWithAggregatesInput = {
   firstName?: Prisma.StringWithAggregatesFilter<"User"> | string
   lastName?: Prisma.StringWithAggregatesFilter<"User"> | string
   role?: Prisma.EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeWithAggregatesFilter<"User"> | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   publicAccessCodeHash?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   publicAccessCodeEncrypted?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -555,6 +567,7 @@ export type UserCreateInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -608,6 +621,7 @@ export type UserUncheckedCreateInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -661,6 +675,7 @@ export type UserUpdateInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -714,6 +729,7 @@ export type UserUncheckedUpdateInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -767,6 +783,7 @@ export type UserCreateManyInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -791,6 +808,7 @@ export type UserUpdateManyMutationInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -815,6 +833,7 @@ export type UserUncheckedUpdateManyInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -839,6 +858,7 @@ export type UserCountOrderByAggregateInput = {
   firstName?: Prisma.SortOrder
   lastName?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  vehicleCheckMode?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrder
   publicAccessCodeHash?: Prisma.SortOrder
   publicAccessCodeEncrypted?: Prisma.SortOrder
@@ -869,6 +889,7 @@ export type UserMaxOrderByAggregateInput = {
   firstName?: Prisma.SortOrder
   lastName?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  vehicleCheckMode?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrder
   publicAccessCodeHash?: Prisma.SortOrder
   publicAccessCodeEncrypted?: Prisma.SortOrder
@@ -893,6 +914,7 @@ export type UserMinOrderByAggregateInput = {
   firstName?: Prisma.SortOrder
   lastName?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  vehicleCheckMode?: Prisma.SortOrder
   refreshTokenHash?: Prisma.SortOrder
   publicAccessCodeHash?: Prisma.SortOrder
   publicAccessCodeEncrypted?: Prisma.SortOrder
@@ -932,6 +954,10 @@ export type StringFieldUpdateOperationsInput = {
 
 export type EnumRoleFieldUpdateOperationsInput = {
   set?: $Enums.Role
+}
+
+export type EnumVehicleCheckModeFieldUpdateOperationsInput = {
+  set?: $Enums.VehicleCheckMode
 }
 
 export type NullableStringFieldUpdateOperationsInput = {
@@ -1409,6 +1435,7 @@ export type UserCreateWithoutAssignedVehicleDeparturesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -1461,6 +1488,7 @@ export type UserUncheckedCreateWithoutAssignedVehicleDeparturesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -1529,6 +1557,7 @@ export type UserUpdateWithoutAssignedVehicleDeparturesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1581,6 +1610,7 @@ export type UserUncheckedUpdateWithoutAssignedVehicleDeparturesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1633,6 +1663,7 @@ export type UserCreateWithoutVehicleDepartureHistoriesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -1685,6 +1716,7 @@ export type UserUncheckedCreateWithoutVehicleDepartureHistoriesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -1753,6 +1785,7 @@ export type UserUpdateWithoutVehicleDepartureHistoriesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1805,6 +1838,7 @@ export type UserUncheckedUpdateWithoutVehicleDepartureHistoriesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1857,6 +1891,7 @@ export type UserCreateWithoutVehicleDepartureCommentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -1909,6 +1944,7 @@ export type UserUncheckedCreateWithoutVehicleDepartureCommentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -1977,6 +2013,7 @@ export type UserUpdateWithoutVehicleDepartureCommentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2029,6 +2066,7 @@ export type UserUncheckedUpdateWithoutVehicleDepartureCommentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2081,6 +2119,7 @@ export type UserCreateWithoutPublicAccessSessionsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2133,6 +2172,7 @@ export type UserUncheckedCreateWithoutPublicAccessSessionsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2201,6 +2241,7 @@ export type UserUpdateWithoutPublicAccessSessionsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2253,6 +2294,7 @@ export type UserUncheckedUpdateWithoutPublicAccessSessionsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2305,6 +2347,7 @@ export type UserCreateWithoutManagerAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2357,6 +2400,7 @@ export type UserUncheckedCreateWithoutManagerAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2414,6 +2458,7 @@ export type UserCreateWithoutManagedCollaboratorAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2466,6 +2511,7 @@ export type UserUncheckedCreateWithoutManagedCollaboratorAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2523,6 +2569,7 @@ export type UserCreateWithoutCreatedManagerAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2575,6 +2622,7 @@ export type UserUncheckedCreateWithoutCreatedManagerAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -2643,6 +2691,7 @@ export type UserUpdateWithoutManagerAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2695,6 +2744,7 @@ export type UserUncheckedUpdateWithoutManagerAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2758,6 +2808,7 @@ export type UserUpdateWithoutManagedCollaboratorAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2810,6 +2861,7 @@ export type UserUncheckedUpdateWithoutManagedCollaboratorAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2873,6 +2925,7 @@ export type UserUpdateWithoutCreatedManagerAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2925,6 +2978,7 @@ export type UserUncheckedUpdateWithoutCreatedManagerAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2977,6 +3031,7 @@ export type UserCreateWithoutAgencyAccessesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3029,6 +3084,7 @@ export type UserUncheckedCreateWithoutAgencyAccessesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3097,6 +3153,7 @@ export type UserUpdateWithoutAgencyAccessesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3149,6 +3206,7 @@ export type UserUncheckedUpdateWithoutAgencyAccessesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3201,6 +3259,7 @@ export type UserCreateWithoutVehicleChecksInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3253,6 +3312,7 @@ export type UserUncheckedCreateWithoutVehicleChecksInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3321,6 +3381,7 @@ export type UserUpdateWithoutVehicleChecksInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3373,6 +3434,7 @@ export type UserUncheckedUpdateWithoutVehicleChecksInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3425,6 +3487,7 @@ export type UserCreateWithoutExternalRepairCompaniesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3477,6 +3540,7 @@ export type UserUncheckedCreateWithoutExternalRepairCompaniesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3545,6 +3609,7 @@ export type UserUpdateWithoutExternalRepairCompaniesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3597,6 +3662,7 @@ export type UserUncheckedUpdateWithoutExternalRepairCompaniesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3649,6 +3715,7 @@ export type UserCreateWithoutExternalRepairContactsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3701,6 +3768,7 @@ export type UserUncheckedCreateWithoutExternalRepairContactsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3769,6 +3837,7 @@ export type UserUpdateWithoutExternalRepairContactsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3821,6 +3890,7 @@ export type UserUncheckedUpdateWithoutExternalRepairContactsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3873,6 +3943,7 @@ export type UserCreateWithoutVehicleCheckPublicSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3925,6 +3996,7 @@ export type UserUncheckedCreateWithoutVehicleCheckPublicSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -3982,6 +4054,7 @@ export type UserCreateWithoutVehicleRecoveredPublicSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4034,6 +4107,7 @@ export type UserUncheckedCreateWithoutVehicleRecoveredPublicSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4102,6 +4176,7 @@ export type UserUpdateWithoutVehicleCheckPublicSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4154,6 +4229,7 @@ export type UserUncheckedUpdateWithoutVehicleCheckPublicSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4217,6 +4293,7 @@ export type UserUpdateWithoutVehicleRecoveredPublicSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4269,6 +4346,7 @@ export type UserUncheckedUpdateWithoutVehicleRecoveredPublicSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4321,6 +4399,7 @@ export type UserCreateWithoutVehicleCheckDecisionSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4373,6 +4452,7 @@ export type UserUncheckedCreateWithoutVehicleCheckDecisionSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4430,6 +4510,7 @@ export type UserCreateWithoutCreatedVehicleCheckDecisionSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4482,6 +4563,7 @@ export type UserUncheckedCreateWithoutCreatedVehicleCheckDecisionSharesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4550,6 +4632,7 @@ export type UserUpdateWithoutVehicleCheckDecisionSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4602,6 +4685,7 @@ export type UserUncheckedUpdateWithoutVehicleCheckDecisionSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4665,6 +4749,7 @@ export type UserUpdateWithoutCreatedVehicleCheckDecisionSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4717,6 +4802,7 @@ export type UserUncheckedUpdateWithoutCreatedVehicleCheckDecisionSharesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4769,6 +4855,7 @@ export type UserCreateWithoutCreatedVehicleCheckConversationsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4821,6 +4908,7 @@ export type UserUncheckedCreateWithoutCreatedVehicleCheckConversationsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -4889,6 +4977,7 @@ export type UserUpdateWithoutCreatedVehicleCheckConversationsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4941,6 +5030,7 @@ export type UserUncheckedUpdateWithoutCreatedVehicleCheckConversationsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4993,6 +5083,7 @@ export type UserCreateWithoutVehicleCheckConversationParticipantsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5045,6 +5136,7 @@ export type UserUncheckedCreateWithoutVehicleCheckConversationParticipantsInput 
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5113,6 +5205,7 @@ export type UserUpdateWithoutVehicleCheckConversationParticipantsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5165,6 +5258,7 @@ export type UserUncheckedUpdateWithoutVehicleCheckConversationParticipantsInput 
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5217,6 +5311,7 @@ export type UserCreateWithoutVehicleCheckMessagesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5269,6 +5364,7 @@ export type UserUncheckedCreateWithoutVehicleCheckMessagesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5337,6 +5433,7 @@ export type UserUpdateWithoutVehicleCheckMessagesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5389,6 +5486,7 @@ export type UserUncheckedUpdateWithoutVehicleCheckMessagesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5441,6 +5539,7 @@ export type UserCreateWithoutUploadedVehicleCheckMessageAttachmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5493,6 +5592,7 @@ export type UserUncheckedCreateWithoutUploadedVehicleCheckMessageAttachmentsInpu
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5561,6 +5661,7 @@ export type UserUpdateWithoutUploadedVehicleCheckMessageAttachmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5613,6 +5714,7 @@ export type UserUncheckedUpdateWithoutUploadedVehicleCheckMessageAttachmentsInpu
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5665,6 +5767,7 @@ export type UserCreateWithoutCreatedRiskVehiclesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5717,6 +5820,7 @@ export type UserUncheckedCreateWithoutCreatedRiskVehiclesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5774,6 +5878,7 @@ export type UserCreateWithoutClosedRiskVehiclesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5826,6 +5931,7 @@ export type UserUncheckedCreateWithoutClosedRiskVehiclesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -5894,6 +6000,7 @@ export type UserUpdateWithoutCreatedRiskVehiclesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -5946,6 +6053,7 @@ export type UserUncheckedUpdateWithoutCreatedRiskVehiclesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6009,6 +6117,7 @@ export type UserUpdateWithoutClosedRiskVehiclesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6061,6 +6170,7 @@ export type UserUncheckedUpdateWithoutClosedRiskVehiclesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6113,6 +6223,7 @@ export type UserCreateWithoutRiskAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6165,6 +6276,7 @@ export type UserUncheckedCreateWithoutRiskAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6222,6 +6334,7 @@ export type UserCreateWithoutCreatedRiskAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6274,6 +6387,7 @@ export type UserUncheckedCreateWithoutCreatedRiskAssignmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6342,6 +6456,7 @@ export type UserUpdateWithoutRiskAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6394,6 +6509,7 @@ export type UserUncheckedUpdateWithoutRiskAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6457,6 +6573,7 @@ export type UserUpdateWithoutCreatedRiskAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6509,6 +6626,7 @@ export type UserUncheckedUpdateWithoutCreatedRiskAssignmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6561,6 +6679,7 @@ export type UserCreateWithoutRiskMessagesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6613,6 +6732,7 @@ export type UserUncheckedCreateWithoutRiskMessagesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6681,6 +6801,7 @@ export type UserUpdateWithoutRiskMessagesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6733,6 +6854,7 @@ export type UserUncheckedUpdateWithoutRiskMessagesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6785,6 +6907,7 @@ export type UserCreateWithoutUploadedRiskMessageAttachmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6837,6 +6960,7 @@ export type UserUncheckedCreateWithoutUploadedRiskMessageAttachmentsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -6905,6 +7029,7 @@ export type UserUpdateWithoutUploadedRiskMessageAttachmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -6957,6 +7082,7 @@ export type UserUncheckedUpdateWithoutUploadedRiskMessageAttachmentsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7009,6 +7135,7 @@ export type UserCreateWithoutRiskStatusHistoriesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7061,6 +7188,7 @@ export type UserUncheckedCreateWithoutRiskStatusHistoriesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7129,6 +7257,7 @@ export type UserUpdateWithoutRiskStatusHistoriesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7181,6 +7310,7 @@ export type UserUncheckedUpdateWithoutRiskStatusHistoriesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7233,6 +7363,7 @@ export type UserCreateWithoutReceivedNotificationsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7285,6 +7416,7 @@ export type UserUncheckedCreateWithoutReceivedNotificationsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7342,6 +7474,7 @@ export type UserCreateWithoutActedNotificationsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7394,6 +7527,7 @@ export type UserUncheckedCreateWithoutActedNotificationsInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7462,6 +7596,7 @@ export type UserUpdateWithoutReceivedNotificationsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7514,6 +7649,7 @@ export type UserUncheckedUpdateWithoutReceivedNotificationsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7577,6 +7713,7 @@ export type UserUpdateWithoutActedNotificationsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7629,6 +7766,7 @@ export type UserUncheckedUpdateWithoutActedNotificationsInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7681,6 +7819,7 @@ export type UserCreateWithoutVehicleCheckItemStatusHistoriesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7733,6 +7872,7 @@ export type UserUncheckedCreateWithoutVehicleCheckItemStatusHistoriesInput = {
   firstName: string
   lastName: string
   role?: $Enums.Role
+  vehicleCheckMode?: $Enums.VehicleCheckMode
   refreshTokenHash?: string | null
   publicAccessCodeHash?: string | null
   publicAccessCodeEncrypted?: string | null
@@ -7801,6 +7941,7 @@ export type UserUpdateWithoutVehicleCheckItemStatusHistoriesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -7853,6 +7994,7 @@ export type UserUncheckedUpdateWithoutVehicleCheckItemStatusHistoriesInput = {
   firstName?: Prisma.StringFieldUpdateOperationsInput | string
   lastName?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  vehicleCheckMode?: Prisma.EnumVehicleCheckModeFieldUpdateOperationsInput | $Enums.VehicleCheckMode
   refreshTokenHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   publicAccessCodeEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -8188,6 +8330,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   firstName?: boolean
   lastName?: boolean
   role?: boolean
+  vehicleCheckMode?: boolean
   refreshTokenHash?: boolean
   publicAccessCodeHash?: boolean
   publicAccessCodeEncrypted?: boolean
@@ -8242,6 +8385,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   firstName?: boolean
   lastName?: boolean
   role?: boolean
+  vehicleCheckMode?: boolean
   refreshTokenHash?: boolean
   publicAccessCodeHash?: boolean
   publicAccessCodeEncrypted?: boolean
@@ -8266,6 +8410,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   firstName?: boolean
   lastName?: boolean
   role?: boolean
+  vehicleCheckMode?: boolean
   refreshTokenHash?: boolean
   publicAccessCodeHash?: boolean
   publicAccessCodeEncrypted?: boolean
@@ -8290,6 +8435,7 @@ export type UserSelectScalar = {
   firstName?: boolean
   lastName?: boolean
   role?: boolean
+  vehicleCheckMode?: boolean
   refreshTokenHash?: boolean
   publicAccessCodeHash?: boolean
   publicAccessCodeEncrypted?: boolean
@@ -8307,7 +8453,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "firstName" | "lastName" | "role" | "refreshTokenHash" | "publicAccessCodeHash" | "publicAccessCodeEncrypted" | "publicAccessCodeFingerprint" | "publicAccessCodeVersion" | "publicAccessCodeIssuedAt" | "publicAccessCodeFailedAttempts" | "publicAccessCodeLockedUntil" | "publicAccessCodeLastEmailedAt" | "publicAccessCodeEmailWindowAt" | "publicAccessCodeEmailCount" | "isActive" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "email" | "password" | "firstName" | "lastName" | "role" | "vehicleCheckMode" | "refreshTokenHash" | "publicAccessCodeHash" | "publicAccessCodeEncrypted" | "publicAccessCodeFingerprint" | "publicAccessCodeVersion" | "publicAccessCodeIssuedAt" | "publicAccessCodeFailedAttempts" | "publicAccessCodeLockedUntil" | "publicAccessCodeLastEmailedAt" | "publicAccessCodeEmailWindowAt" | "publicAccessCodeEmailCount" | "isActive" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   vehicleChecks?: boolean | Prisma.User$vehicleChecksArgs<ExtArgs>
   managerAssignments?: boolean | Prisma.User$managerAssignmentsArgs<ExtArgs>
@@ -8383,6 +8529,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     firstName: string
     lastName: string
     role: $Enums.Role
+    vehicleCheckMode: $Enums.VehicleCheckMode
     refreshTokenHash: string | null
     publicAccessCodeHash: string | null
     publicAccessCodeEncrypted: string | null
@@ -8856,6 +9003,7 @@ export interface UserFieldRefs {
   readonly firstName: Prisma.FieldRef<"User", 'String'>
   readonly lastName: Prisma.FieldRef<"User", 'String'>
   readonly role: Prisma.FieldRef<"User", 'Role'>
+  readonly vehicleCheckMode: Prisma.FieldRef<"User", 'VehicleCheckMode'>
   readonly refreshTokenHash: Prisma.FieldRef<"User", 'String'>
   readonly publicAccessCodeHash: Prisma.FieldRef<"User", 'String'>
   readonly publicAccessCodeEncrypted: Prisma.FieldRef<"User", 'String'>

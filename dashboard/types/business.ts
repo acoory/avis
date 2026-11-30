@@ -1,3 +1,5 @@
+import type { VehicleCheckMode } from "@/types/auth";
+
 export type VehicleCheckStatus =
   | "DRAFT"
   | "TO_ANALYZE"
@@ -151,6 +153,7 @@ export type VehicleCheck = {
   checkDate: string;
   city: string;
   status: VehicleCheckStatus;
+  mode: VehicleCheckMode;
   totalInternalSavingAmount: string;
   totalInternalCost: string;
   constructorAllowanceAmount: string;
@@ -254,6 +257,7 @@ export type VehicleCheckEditData = Pick<
   | "id"
   | "checkNumber"
   | "status"
+  | "mode"
   | "licensePlate"
   | "licensePlateRaw"
   | "licensePlateCountry"
@@ -272,6 +276,7 @@ export type VehicleCheckEditData = Pick<
     quantity: number;
     comment: string | null;
     partOrderRequired: boolean;
+    selectedForSummary: boolean;
     photos: DamagePhoto[];
   }>;
 };
@@ -378,6 +383,11 @@ export type PublicVehicleCheckDecisionShare = VehicleCheckDecisionShare & {
   };
 };
 
+type VehicleCheckItemInput = Omit<RepairDecisionInputItem, "repairTypeId"> & {
+  repairTypeId?: string;
+  retained?: boolean;
+};
+
 export type CreateVehicleCheckPayload = {
   agencyId: string;
   manufacturerId: string;
@@ -389,12 +399,14 @@ export type CreateVehicleCheckPayload = {
   checkDate?: string;
   city: string;
   notes?: string;
-  items: RepairDecisionInputItem[];
+  items: VehicleCheckItemInput[];
+  expectedMode?: VehicleCheckMode;
+  finalizeSimpleCheck?: boolean;
 };
 
-export type UpdateVehicleCheckPayload = Omit<CreateVehicleCheckPayload, "items"> & {
+export type UpdateVehicleCheckPayload = Omit<CreateVehicleCheckPayload, "items" | "expectedMode"> & {
   expectedUpdatedAt: string;
-  items: Array<RepairDecisionInputItem & { id: string | null }>;
+  items: Array<VehicleCheckItemInput & { id: string | null }>;
 };
 
 export type DashboardSummary = {

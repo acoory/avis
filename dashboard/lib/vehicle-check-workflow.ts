@@ -1,6 +1,7 @@
 import type { VehicleCheck } from "@/types/business";
 
-export function vehicleCheckClosureLabel({ status, items, publicShare }: Pick<VehicleCheck, "status" | "items" | "publicShare">) {
+export function vehicleCheckClosureLabel({ status, mode, items, publicShare }: Pick<VehicleCheck, "status" | "items" | "publicShare"> & Partial<Pick<VehicleCheck, "mode">>) {
+  if (mode === "SIMPLE" && status === "COMPLETED") return "Contrôle terminé";
   if (status === "CLOSED_NO_DAMAGE") {
     if (!items) return "Dossier clôturé";
     return items?.length ? "Dossier clôturé sans intervention" : "Dossier clôturé sans dégât";

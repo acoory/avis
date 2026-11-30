@@ -3674,6 +3674,7 @@ export const UserScalarFieldEnum = {
   firstName: 'firstName',
   lastName: 'lastName',
   role: 'role',
+  vehicleCheckMode: 'vehicleCheckMode',
   refreshTokenHash: 'refreshTokenHash',
   publicAccessCodeHash: 'publicAccessCodeHash',
   publicAccessCodeEncrypted: 'publicAccessCodeEncrypted',
@@ -3953,6 +3954,7 @@ export const VehicleCheckScalarFieldEnum = {
   checkDate: 'checkDate',
   city: 'city',
   status: 'status',
+  mode: 'mode',
   totalInternalSavingAmount: 'totalInternalSavingAmount',
   totalInternalCost: 'totalInternalCost',
   totalExternalCost: 'totalExternalCost',
@@ -4428,6 +4430,20 @@ export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel
  */
 export type ListEnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role[]'>
     
+
+
+/**
+ * Reference to a field of type 'VehicleCheckMode'
+ */
+export type EnumVehicleCheckModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleCheckMode'>
+
+
+
+/**
+ * Reference to a field of type 'VehicleCheckMode[]'
+ */
+export type ListEnumVehicleCheckModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'VehicleCheckMode[]'>
+
 
 
 /**

@@ -35,16 +35,18 @@ type VehicleCheckStatusBadgeProps = {
   items?: VehicleCheck["items"];
   publicShare?: VehicleCheck["publicShare"];
   status: VehicleCheckStatus;
+  mode?: VehicleCheck["mode"];
   workflowStage?: boolean;
 };
 
 export function VehicleCheckStatusBadge({
   items,
+  mode,
   publicShare,
   status,
   workflowStage = false,
 }: VehicleCheckStatusBadgeProps) {
-  const closure = vehicleCheckClosureLabel({ status, items, publicShare });
+  const closure = vehicleCheckClosureLabel({ status, mode, items, publicShare });
   if (closure) {
     return <Badge className="bg-avis-blue-surface text-avis-blue">{closure}</Badge>;
   }

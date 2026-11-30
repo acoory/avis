@@ -8,6 +8,7 @@ import {
   Prisma,
   RepairExecutionMode,
   VehicleCheckItemOperationalStatus,
+  VehicleCheckMode,
   VehicleCheckStatus,
 } from '../../prisma/generated/client.cjs';
 import type { CurrentUserPayload } from '../common/decorators/current-user.decorator';
@@ -29,7 +30,7 @@ export class VehicleCheckItemsService {
         operationalStatus: true,
         selectedForSummary: true,
         vehicleCheckId: true,
-        vehicleCheck: { select: { status: true } },
+        vehicleCheck: { select: { status: true, mode: true } },
       },
     });
 
@@ -38,6 +39,7 @@ export class VehicleCheckItemsService {
     }
 
     if (
+      item.vehicleCheck.mode === VehicleCheckMode.SIMPLE ||
       item.vehicleCheck.status !== VehicleCheckStatus.SUMMARY_READY ||
       !item.selectedForSummary ||
       item.operationalStatus !== VehicleCheckItemOperationalStatus.ACTIVE ||
@@ -70,12 +72,16 @@ export class VehicleCheckItemsService {
         id: true,
         operationalStatus: true,
         vehicleCheckId: true,
-        vehicleCheck: { select: { status: true } },
+        vehicleCheck: { select: { status: true, mode: true } },
       },
     });
 
     if (!item) {
       throw new NotFoundException('Vehicle check item not found');
+    }
+
+    if (item.vehicleCheck.mode === VehicleCheckMode.SIMPLE) {
+      throw new BadRequestException('La commande de pièces est réservée aux contrôles complets.');
     }
 
     if (item.operationalStatus !== VehicleCheckItemOperationalStatus.ACTIVE) {
@@ -132,11 +138,15 @@ export class VehicleCheckItemsService {
         vehicleCheckId: true,
         operationalStatus: true,
         operationalComment: true,
+        vehicleCheck: { select: { mode: true } },
       },
     });
 
     if (!existing) {
       throw new NotFoundException('Vehicle check item not found');
+    }
+    if (existing.vehicleCheck.mode === VehicleCheckMode.SIMPLE) {
+      throw new BadRequestException('Le suivi des interventions est réservé aux contrôles complets.');
     }
 
     const operationalComment = dto.operationalComment?.trim() || null;

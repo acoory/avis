@@ -10,7 +10,10 @@ import { LoadingScreen } from "@/components/dashboard/loading-screen";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { authService } from "@/services/auth.service";
 import { businessService, VehicleCheckListParams } from "@/services/business.service";
+import { useAuthStore } from "@/stores/auth.store";
+import type { VehicleCheckMode } from "@/types/auth";
 import { VehicleCheck, VehicleCheckListStats } from "@/types/business";
 
 const initialStats: VehicleCheckListStats = {
@@ -37,6 +40,7 @@ function VehicleChecksContent() {
   const [vehicleChecks, setVehicleChecks] = useState<VehicleCheck[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dateRange, setDateRange] = useState<{ dateFrom?: string; dateTo?: string }>({});
+  const [mode, setMode] = useState<VehicleCheckMode | null>(null);
   const [stats, setStats] = useState<VehicleCheckListStats>(initialStats);
   const [listParams, setListParams] = useState<VehicleCheckListParams>(() => getListParams(searchParams));
   const [total, setTotal] = useState(0);
@@ -44,6 +48,16 @@ function VehicleChecksContent() {
 
   useEffect(() => {
     void loadVehicleChecks();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    void authService.me().then((user) => {
+      if (active) setMode(user.vehicleCheckMode ?? "FULL");
+    }).catch(() => {
+      if (active) setMode(useAuthStore.getState().user?.vehicleCheckMode ?? null);
+    });
+    return () => { active = false; };
   }, []);
 
   async function loadVehicleChecks(params: VehicleCheckListParams = listParams) {
@@ -80,7 +94,10 @@ function VehicleChecksContent() {
   return (
     <>
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <PageHeader title="Controles Buy Back" description="Liste des controles vehicules et decisions metier." />
+        <PageHeader
+          title="Contrôles Buy Back"
+          description={mode === "FULL" ? "Liste des contrôles véhicules et décisions métier." : "Liste des contrôles et des dégâts relevés."}
+        />
         <div className="flex gap-2">
           <ExportButton dateRange={dateRange} withCollaboratorFilter />
           <Button asChild>
@@ -91,7 +108,7 @@ function VehicleChecksContent() {
           </Button>
         </div>
       </div>
-      {stats.totalCount ? <VehicleChecksStats stats={stats} /> : null}
+      {mode === "FULL" && stats.totalCount ? <VehicleChecksStats stats={stats} /> : null}
       {isLoading && vehicleChecks.length === 0 ? (
         <LoadingScreen fullScreen={false} />
       ) : (

@@ -31,6 +31,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
     throw new Error("The summary is not ready");
   }
 
+  const isSimple = vehicleCheck.mode === "SIMPLE";
   const summaryItems = (vehicleCheck.items ?? []).filter(
     (item) => item.selectedForSummary,
   );
@@ -94,7 +95,7 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
   document.setFont("helvetica", "bold");
   document.setFontSize(17);
   document.setTextColor(17, 24, 39);
-  document.text("Synthese controle vehicule", margin, y);
+  document.text(isSimple ? "Relevé des dégâts" : "Synthese controle vehicule", margin, y);
   y += 7;
 
   document.setFontSize(13);
@@ -138,63 +139,84 @@ export async function createVehicleCheckPdfFile(vehicleCheck: VehicleCheck) {
     columnWidth - 4,
     y,
   );
-  addField(
-    "Franchise constructeur",
-    formatMoney(vehicleCheck.constructorAllowanceAmount),
-    margin + columnWidth * 2,
-    columnWidth - 4,
-    y,
-  );
+  if (!isSimple) {
+    addField(
+      "Franchise constructeur",
+      formatMoney(vehicleCheck.constructorAllowanceAmount),
+      margin + columnWidth * 2,
+      columnWidth - 4,
+      y,
+    );
+  }
   y += 12;
 
-  addSectionTitle("Travaux selectionnes");
-  addWrappedText(
-    summaryItems.length
-      ? `${summaryItems.length} reparation(s) retenue(s), avec leur lieu d'intervention.`
-      : "Aucune reparation retenue.",
-  );
-
-  addSectionTitle("Reparations a chiffrer");
-  if (!summaryItems.length) {
-    addWrappedText("Aucune reparation selectionnee pour ce vehicule.", { color: "#065f46" });
+  if (isSimple) {
+    const items = vehicleCheck.items ?? [];
+    addSectionTitle("Dégâts relevés");
+    if (items.length) {
+      addWrappedText(`${summaryItems.length} dégâts retenus sur ${items.length}`);
+      for (const item of items) {
+        ensureSpace(17);
+        const photoCount = item.photos?.length ?? 0;
+        document.setFont("helvetica", "bold");
+        addWrappedText(`${item.vehiclePart.name} - ${item.selectedForSummary ? "Retenu" : "Non retenu"}`);
+        document.setFont("helvetica", "normal");
+        addWrappedText(`${photoCount} photo${photoCount > 1 ? "s" : ""}`, { color: "#4b5563", indent: 3, fontSize: 9 });
+        if (item.comment?.trim()) addWrappedText(item.comment, { indent: 3, fontSize: 9 });
+      }
+    } else {
+      addWrappedText("Aucun dégât relevé.");
+    }
   } else {
-    summaryItems.forEach((item, index) => {
-      const detailLines = [
-        item.executionMode
-          ? `Lieu d'intervention : ${executionModeLabels[item.executionMode]}`
-          : null,
-        item.executionMode === "ON_SITE"
-          ? `Avancement sur place : ${item.executionCompletedAt ? "terminee" : "a realiser"}`
-          : null,
-        item.decisionMessage?.trim() || null,
-        item.comment?.trim() ? `Commentaire : ${item.comment}` : null,
-        item.operationalComment?.trim() ? `Suivi : ${item.operationalComment}` : null,
-        item.partOrderRequired
-          ? `Commande piece : ${item.partOrderStatus === "ORDERED" ? "commandee" : "a commander"}`
-          : null,
-      ].filter((value): value is string => Boolean(value));
-      const estimatedHeight = 19 + detailLines.join(" ").length / 55 * 4;
+    addSectionTitle("Travaux selectionnes");
+    addWrappedText(
+      summaryItems.length
+        ? `${summaryItems.length} reparation(s) retenue(s), avec leur lieu d'intervention.`
+        : "Aucune reparation retenue.",
+    );
 
-      ensureSpace(estimatedHeight);
-      document.setFillColor(249, 250, 251);
-      document.roundedRect(margin, y - 4, contentWidth, Math.max(17, estimatedHeight), 1.5, 1.5, "F");
-      document.setFont("helvetica", "bold");
-      document.setFontSize(10);
-      document.setTextColor(17, 24, 39);
-      document.text(
-        `${index + 1}. ${item.vehiclePart?.name ?? "Aucun element"} - ${item.repairType.name} x${item.quantity}`,
-        margin + 3,
-        y + 1,
-      );
-      y += 6;
-      document.setFont("helvetica", "normal");
-      addWrappedText(
-        `Decision : ${decisionLabels[item.decisionStatus]} | Statut : ${operationalStatusLabels[item.operationalStatus]}`,
-        { fontSize: 9, indent: 3, color: AVIS_BLUE },
-      );
-      detailLines.forEach((line) => addWrappedText(line, { fontSize: 9, indent: 3 }));
-      y += 3;
-    });
+    addSectionTitle("Reparations a chiffrer");
+    if (!summaryItems.length) {
+      addWrappedText("Aucune reparation selectionnee pour ce vehicule.", { color: "#065f46" });
+    } else {
+      summaryItems.forEach((item, index) => {
+        const detailLines = [
+          item.executionMode
+            ? `Lieu d'intervention : ${executionModeLabels[item.executionMode]}`
+            : null,
+          item.executionMode === "ON_SITE"
+            ? `Avancement sur place : ${item.executionCompletedAt ? "terminee" : "a realiser"}`
+            : null,
+          item.decisionMessage?.trim() || null,
+          item.comment?.trim() ? `Commentaire : ${item.comment}` : null,
+          item.operationalComment?.trim() ? `Suivi : ${item.operationalComment}` : null,
+          item.partOrderRequired
+            ? `Commande piece : ${item.partOrderStatus === "ORDERED" ? "commandee" : "a commander"}`
+            : null,
+        ].filter((value): value is string => Boolean(value));
+        const estimatedHeight = 19 + detailLines.join(" ").length / 55 * 4;
+
+        ensureSpace(estimatedHeight);
+        document.setFillColor(249, 250, 251);
+        document.roundedRect(margin, y - 4, contentWidth, Math.max(17, estimatedHeight), 1.5, 1.5, "F");
+        document.setFont("helvetica", "bold");
+        document.setFontSize(10);
+        document.setTextColor(17, 24, 39);
+        document.text(
+          `${index + 1}. ${item.vehiclePart?.name ?? "Aucun element"} - ${item.repairType.name} x${item.quantity}`,
+          margin + 3,
+          y + 1,
+        );
+        y += 6;
+        document.setFont("helvetica", "normal");
+        addWrappedText(
+          `Decision : ${decisionLabels[item.decisionStatus]} | Statut : ${operationalStatusLabels[item.operationalStatus]}`,
+          { fontSize: 9, indent: 3, color: AVIS_BLUE },
+        );
+        detailLines.forEach((line) => addWrappedText(line, { fontSize: 9, indent: 3 }));
+        y += 3;
+      });
+    }
   }
 
   addSectionTitle("Observations");

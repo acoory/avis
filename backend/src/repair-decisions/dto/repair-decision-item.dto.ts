@@ -13,10 +13,7 @@ import {
 import { DamagePhotoDto } from '../../damage-photos/dto/damage-photo.dto';
 import { MAX_DAMAGE_PHOTOS_PER_ZONE } from '../../damage-photos/damage-photo-limits';
 
-export class RepairDecisionItemDto {
-  @IsUUID()
-  repairTypeId: string;
-
+export class VehicleDamageFieldsDto {
   @IsOptional()
   @IsUUID()
   vehiclePartId?: string;
@@ -40,4 +37,9 @@ export class RepairDecisionItemDto {
   @ValidateNested({ each: true })
   @Type(() => DamagePhotoDto)
   photos?: DamagePhotoDto[];
+}
+
+export class RepairDecisionItemDto extends VehicleDamageFieldsDto {
+  @IsUUID()
+  repairTypeId: string;
 }

@@ -30,6 +30,7 @@ const userSelect = {
   firstName: true,
   lastName: true,
   role: true,
+  vehicleCheckMode: true,
   managerAssignments: {
     where: { isActive: true },
     select: {
@@ -154,6 +155,7 @@ export class UsersService {
           firstName: dto.firstName,
           lastName: dto.lastName,
           role,
+          vehicleCheckMode: dto.vehicleCheckMode ?? undefined,
           isActive: dto.isActive ?? true,
         },
         select: { id: true },
@@ -237,6 +239,7 @@ export class UsersService {
       firstName: dto.firstName,
       lastName: dto.lastName,
       role: requester.role === Role.ADMIN ? dto.role : undefined,
+      vehicleCheckMode: dto.vehicleCheckMode ?? undefined,
       isActive: dto.isActive,
     };
 

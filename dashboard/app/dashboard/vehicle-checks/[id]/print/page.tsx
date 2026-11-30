@@ -6,6 +6,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DecisionBadge, VehicleCheckStatusBadge } from "@/components/business/decision-badge";
+import { SimpleVehicleCheckReport } from "@/components/business/simple-vehicle-check-report";
 import { LoadingScreen } from "@/components/dashboard/loading-screen";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { Button } from "@/components/ui/button";
@@ -109,6 +110,16 @@ export default function VehicleCheckPrintPage() {
       </div>
 
       <main className="mx-auto my-6 max-w-[190mm] bg-white p-4 shadow-sm print:my-0 print:max-w-none print:p-0 print:shadow-none">
+        {vehicleCheck.mode === "SIMPLE" ? (
+          <div className="space-y-4">
+            <header>
+              <p className="text-xs font-semibold text-avis-blue">Contrôle simple</p>
+              <h1 className="mt-1 text-xl font-semibold text-slate-950">{vehicleCheck.checkNumber}</h1>
+              <p className="text-sm text-slate-600">{formatLicensePlate(vehicleCheck.licensePlate, vehicleCheck.licensePlateCountry, vehicleCheck.licensePlateRaw)} · {formatDate(vehicleCheck.checkDate)}</p>
+            </header>
+            <SimpleVehicleCheckReport printable vehicleCheck={vehicleCheck} />
+          </div>
+        ) : <>
         <header className="border-b border-gray-200 pb-3">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -247,6 +258,7 @@ export default function VehicleCheckPrintPage() {
             )}
           </div>
         </section>
+        </>}
       </main>
     </div>
   );

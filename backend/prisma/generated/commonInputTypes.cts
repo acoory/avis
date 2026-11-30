@@ -36,6 +36,13 @@ export type EnumRoleFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumRoleFilter<$PrismaModel> | $Enums.Role
 }
 
+export type EnumVehicleCheckModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.VehicleCheckMode | Prisma.EnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  in?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVehicleCheckModeFilter<$PrismaModel> | $Enums.VehicleCheckMode
+}
+
 export type StringNullableFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
@@ -120,6 +127,16 @@ export type EnumRoleWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumRoleFilter<$PrismaModel>
   _max?: Prisma.NestedEnumRoleFilter<$PrismaModel>
+}
+
+export type EnumVehicleCheckModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VehicleCheckMode | Prisma.EnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  in?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVehicleCheckModeWithAggregatesFilter<$PrismaModel> | $Enums.VehicleCheckMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVehicleCheckModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVehicleCheckModeFilter<$PrismaModel>
 }
 
 export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -678,6 +695,13 @@ export type NestedEnumRoleFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumRoleFilter<$PrismaModel> | $Enums.Role
 }
 
+export type NestedEnumVehicleCheckModeFilter<$PrismaModel = never> = {
+  equals?: $Enums.VehicleCheckMode | Prisma.EnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  in?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVehicleCheckModeFilter<$PrismaModel> | $Enums.VehicleCheckMode
+}
+
 export type NestedStringNullableFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
@@ -755,6 +779,16 @@ export type NestedEnumRoleWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumRoleFilter<$PrismaModel>
   _max?: Prisma.NestedEnumRoleFilter<$PrismaModel>
+}
+
+export type NestedEnumVehicleCheckModeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.VehicleCheckMode | Prisma.EnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  in?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.VehicleCheckMode[] | Prisma.ListEnumVehicleCheckModeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumVehicleCheckModeWithAggregatesFilter<$PrismaModel> | $Enums.VehicleCheckMode
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumVehicleCheckModeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumVehicleCheckModeFilter<$PrismaModel>
 }
 
 export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {

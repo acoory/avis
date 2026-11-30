@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { RepairRequestEmailDialog } from "@/components/business/repair-request-email-dialog";
+import { SimpleVehicleCheckReport } from "@/components/business/simple-vehicle-check-report";
 import { VehicleCheckActions } from "@/components/business/vehicle-check-actions";
 import { VehicleRecoveredDialog } from "@/components/business/vehicle-recovered-dialog";
 import { RepairItemsTable } from "@/components/business/vehicle-check-table";
@@ -68,6 +69,27 @@ export default function VehicleCheckDetailsPage() {
   }
 
   const formattedLicensePlate = formatLicensePlate(vehicleCheck.licensePlate, vehicleCheck.licensePlateCountry, vehicleCheck.licensePlateRaw);
+  if (vehicleCheck.mode === "SIMPLE") {
+    const isDraft = vehicleCheck.status === "DRAFT";
+    return (
+      <>
+        <VehicleStickyHeader formattedLicensePlate={formattedLicensePlate} vehicleCheck={vehicleCheck} onUpdated={setVehicleCheck} />
+        <div className="mx-auto max-w-[96rem] space-y-4">
+          <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-avis-blue-surface p-4">
+            <div>
+              <p className="text-xs font-semibold text-avis-blue">Contrôle simple</p>
+              <h2 className="mt-1 text-base font-semibold text-slate-950">
+                {isDraft ? "Contrôle en cours" : vehicleCheckClosureLabel(vehicleCheck) ?? "Contrôle annulé"}
+              </h2>
+              {vehicleCheck.completedAt ? <p className="mt-1 text-sm text-slate-600">Terminé le {formatDate(vehicleCheck.completedAt)}</p> : null}
+            </div>
+            {isDraft ? <Button asChild><Link href={`/dashboard/vehicle-checks/${vehicleCheck.id}/edit`}>Reprendre le contrôle</Link></Button> : null}
+          </section>
+          <SimpleVehicleCheckReport vehicleCheck={vehicleCheck} />
+        </div>
+      </>
+    );
+  }
   const repairCount = vehicleCheck.items?.length ?? 0;
   const externalRepairCount = (vehicleCheck.items ?? []).filter(
     (item) => item.selectedForSummary && item.operationalStatus === "ACTIVE" && item.executionMode === "EXTERNAL_PROVIDER",
@@ -297,6 +319,7 @@ function VehicleStickyHeader({
 }
 
 function VehicleInformationPanel({ vehicleCheck }: { vehicleCheck: VehicleCheck }) {
+  const isSimple = vehicleCheck.mode === "SIMPLE";
   const collaboratorName = vehicleCheck.collaborator
     ? `${vehicleCheck.collaborator.firstName} ${vehicleCheck.collaborator.lastName}`
     : "-";
@@ -311,27 +334,24 @@ function VehicleInformationPanel({ vehicleCheck }: { vehicleCheck: VehicleCheck 
       className="max-h-[calc(100dvh-7.5rem)] overflow-y-auto border-t border-gray-200 bg-gray-50 px-3 py-2 md:px-5"
       id="vehicle-sticky-information"
     >
-      <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-7">
+      <div className={cn("grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4", isSimple ? "xl:grid-cols-5" : "xl:grid-cols-7")}>
         <CompactInformation label="Date" value={formatDate(vehicleCheck.checkDate)} />
         <CompactInformation label="Agence" value={agencyName} />
         <CompactInformation label="Ville" value={vehicleCheck.city || "-"} />
         <CompactInformation label="Contrôlé par" value={collaboratorName} />
+        {!isSimple ? (
+          <>
+            <CompactInformation accent label="Économie référence" value={formatMoney(vehicleCheck.totalInternalSavingAmount)} />
+            <CompactInformation label="Franchise constructeur" value={formatMoney(vehicleCheck.constructorAllowanceAmount)} />
+          </>
+        ) : null}
         <CompactInformation
-          accent
-          label="Économie référence"
-          value={formatMoney(vehicleCheck.totalInternalSavingAmount)}
-        />
-        <CompactInformation
-          label="Franchise constructeur"
-          value={formatMoney(vehicleCheck.constructorAllowanceAmount)}
-        />
-        <CompactInformation
-          label="Réparations retenues"
+          label={isSimple ? "Dégâts retenus" : "Réparations retenues"}
           value={`${selectedRepairCount}/${repairCount}`}
         />
       </div>
 
-      {vehicleCheck.fieldCompletedAt ? (
+      {!isSimple && vehicleCheck.fieldCompletedAt ? (
         <div className="mt-1.5 overflow-hidden rounded-md border border-gray-200 bg-white [&>details]:border-0">
           <VehicleCheckTimingSummary vehicleCheck={vehicleCheck} />
         </div>

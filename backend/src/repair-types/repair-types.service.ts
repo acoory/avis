@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../../prisma/generated/client.cjs';
 import { PrismaService } from '../prisma/prisma.service';
+import { OBSERVED_DAMAGE_CODE } from '../vehicle-checks/observed-damage';
 import { CreateRepairTypeDto } from './dto/create-repair-type.dto';
 import { UpdateRepairTypeDto } from './dto/update-repair-type.dto';
 
@@ -9,7 +10,10 @@ export class RepairTypesService {
   constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return this.prisma.repairType.findMany({ orderBy: { name: 'asc' } });
+    return this.prisma.repairType.findMany({
+      where: { code: { not: OBSERVED_DAMAGE_CODE } },
+      orderBy: { name: 'asc' },
+    });
   }
 
   async create(dto: CreateRepairTypeDto) {
@@ -45,7 +49,10 @@ export class RepairTypesService {
   }
 
   private async ensureExists(id: string) {
-    const repairType = await this.prisma.repairType.findUnique({ where: { id }, select: { id: true } });
+    const repairType = await this.prisma.repairType.findFirst({
+      where: { id, code: { not: OBSERVED_DAMAGE_CODE } },
+      select: { id: true },
+    });
     if (!repairType) {
       throw new NotFoundException('Repair type not found');
     }

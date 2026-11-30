@@ -2,17 +2,11 @@ import { ForbiddenException, Injectable, UnauthorizedException } from '@nestjs/c
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { Role, User } from '../../prisma/generated/client.cjs';
+import { User } from '../../prisma/generated/client.cjs';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto } from './dto/login.dto';
 
-type PublicUser = {
-  id: string;
-  email: string;
-  firstName: string;
-  lastName: string;
-  role: Role;
-};
+type PublicUser = Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'role' | 'vehicleCheckMode'>;
 
 @Injectable()
 export class AuthService {
@@ -93,6 +87,7 @@ export class AuthService {
         firstName: true,
         lastName: true,
         role: true,
+        vehicleCheckMode: true,
       },
     });
 
@@ -135,13 +130,14 @@ export class AuthService {
     });
   }
 
-  private toPublicUser(user: Pick<User, 'id' | 'email' | 'firstName' | 'lastName' | 'role'>): PublicUser {
+  private toPublicUser(user: PublicUser): PublicUser {
     return {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.role,
+      vehicleCheckMode: user.vehicleCheckMode,
     };
   }
 }

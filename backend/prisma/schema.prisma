@@ -25,6 +25,11 @@ enum VehicleCheckStatus {
   CANCELLED
 }
 
+enum VehicleCheckMode {
+  FULL
+  SIMPLE
+}
+
 enum RepairDecisionStatus {
   ACCEPTED
   TO_CHECK
@@ -176,6 +181,7 @@ model User {
   firstName                      String
   lastName                       String
   role                           Role      @default(COLLABORATOR)
+  vehicleCheckMode               VehicleCheckMode @default(FULL)
   refreshTokenHash               String?
   publicAccessCodeHash           String?
   publicAccessCodeEncrypted      String?
@@ -548,6 +554,7 @@ model VehicleCheck {
   checkDate                         DateTime           @default(now())
   city                              String
   status                            VehicleCheckStatus @default(DRAFT)
+  mode                              VehicleCheckMode   @default(FULL)
   totalInternalSavingAmount         Decimal            @default(0) @db.Decimal(12, 2)
   totalInternalCost                 Decimal            @default(0) @db.Decimal(12, 2)
   totalExternalCost                 Decimal            @default(0) @db.Decimal(12, 2)

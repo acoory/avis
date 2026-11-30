@@ -8,7 +8,7 @@ import {
   IsUUID,
   MinLength,
 } from 'class-validator';
-import { Role } from '../../../prisma/generated/client.cjs';
+import { Role, VehicleCheckMode } from '../../../prisma/generated/client.cjs';
 
 export class CreateUserDto {
   @IsEmail()
@@ -26,6 +26,10 @@ export class CreateUserDto {
 
   @IsEnum(Role)
   role: Role;
+
+  @IsOptional()
+  @IsEnum(VehicleCheckMode)
+  vehicleCheckMode?: VehicleCheckMode;
 
   @IsOptional()
   @IsBoolean()

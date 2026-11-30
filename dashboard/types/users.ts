@@ -1,4 +1,4 @@
-import { Role } from "@/types/auth";
+import type { Role, VehicleCheckMode } from "@/types/auth";
 
 export type UserListItem = {
   id: string;
@@ -6,6 +6,7 @@ export type UserListItem = {
   firstName: string;
   lastName: string;
   role: Role;
+  vehicleCheckMode: VehicleCheckMode;
   managerAssignments?: Array<{
     assignedAt: string;
     isPrimary: boolean;
@@ -34,6 +35,7 @@ export type UpdateUserPayload = Partial<{
   firstName: string;
   lastName: string;
   role: Role;
+  vehicleCheckMode: VehicleCheckMode;
   isActive: boolean;
   managerIds: string[];
 }>;
@@ -44,6 +46,7 @@ export type CreateUserPayload = {
   firstName: string;
   lastName: string;
   role: Role;
+  vehicleCheckMode?: VehicleCheckMode;
   isActive?: boolean;
   managerIds?: string[];
 };

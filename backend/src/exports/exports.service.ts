@@ -7,11 +7,13 @@ import {
   PartOrderStatus,
   Role,
   VehicleCheckItemOperationalStatus,
+  VehicleCheckMode,
   VehicleCheckStatus,
 } from '../../prisma/generated/client.cjs';
 import type { CurrentUserPayload } from '../common/decorators/current-user.decorator';
 import { formatLicensePlate } from '../common/utils/license-plate';
 import { PrismaService } from '../prisma/prisma.service';
+import { OBSERVED_DAMAGE_CODE } from '../vehicle-checks/observed-damage';
 import { ExportDashboardKpisQueryDto } from './dto/export-dashboard-kpis-query.dto';
 import { ExportVehicleChecksQueryDto } from './dto/export-vehicle-checks-query.dto';
 
@@ -111,6 +113,7 @@ export class ExportsService {
           where: {
             operationalStatus: VehicleCheckItemOperationalStatus.ACTIVE,
             selectedForSummary: true,
+            repairType: { code: { not: OBSERVED_DAMAGE_CODE } },
           },
           include: { repairType: true, vehiclePart: true },
         },
@@ -119,6 +122,7 @@ export class ExportsService {
     });
 
     const metricsForChecks = (checks: typeof vehicleChecks) => {
+      const fullCheckCount = checks.filter((check) => check.mode === VehicleCheckMode.FULL).length;
       const repairQuantity = checks.reduce(
         (total, check) =>
           total + check.items.reduce((sum, item) => sum + item.quantity, 0),
@@ -130,10 +134,10 @@ export class ExportsService {
       );
 
       return {
-        averageRepairsPerVehicle: checks.length
-          ? repairQuantity / checks.length
+        averageRepairsPerVehicle: fullCheckCount
+          ? repairQuantity / fullCheckCount
           : 0,
-        averageSavings: checks.length ? totalSavings / checks.length : 0,
+        averageSavings: fullCheckCount ? totalSavings / fullCheckCount : 0,
         completed: checks.filter(
           (check) =>
             check.status === VehicleCheckStatus.CLOSED_NO_DAMAGE ||
@@ -587,7 +591,7 @@ export class ExportsService {
         orderBy: { name: 'asc' },
       }),
       this.prisma.vehicleCheck.findMany({
-        where: this.vehicleCheckWhere(query, user),
+        where: { ...this.vehicleCheckWhere(query, user), mode: VehicleCheckMode.FULL },
         include: {
           collaborator: {
             select: {

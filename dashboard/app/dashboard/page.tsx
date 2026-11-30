@@ -1124,7 +1124,7 @@ function ActivityRow({ check }: { check: VehicleCheck }) {
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
           <p className="text-sm font-semibold text-slate-900">{plate}</p>
-          <VehicleCheckStatusBadge items={check.items} publicShare={check.publicShare} status={check.status} workflowStage />
+          <VehicleCheckStatusBadge items={check.items} mode={check.mode} publicShare={check.publicShare} status={check.status} workflowStage />
         </div>
         {details ? <p className="mt-1 truncate text-xs text-slate-600">{details}</p> : null}
       </div>

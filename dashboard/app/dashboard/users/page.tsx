@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { formatDate } from "@/lib/format";
 import { usersService } from "@/services/users.service";
 import { useAuthStore } from "@/stores/auth.store";
-import { Role } from "@/types/auth";
+import type { Role, VehicleCheckMode } from "@/types/auth";
 import { CreateUserPayload, UserListItem } from "@/types/users";
 
 const roleLabels: Record<Role, string> = {
@@ -28,6 +28,7 @@ type EditUserForm = {
   email: string;
   password: string;
   isActive: boolean;
+  vehicleCheckMode: VehicleCheckMode;
 };
 
 export default function UsersPage() {
@@ -45,6 +46,7 @@ export default function UsersPage() {
     email: "",
     password: "",
     isActive: true,
+    vehicleCheckMode: "FULL",
   });
   const [createForm, setCreateForm] = useState<CreateUserPayload>({
     email: "",
@@ -52,6 +54,7 @@ export default function UsersPage() {
     firstName: "",
     lastName: "",
     role: "COLLABORATOR",
+    vehicleCheckMode: "FULL",
     managerIds: [],
     isActive: true,
   });
@@ -139,6 +142,7 @@ export default function UsersPage() {
       email: user.email,
       password: "",
       isActive: user.isActive,
+      vehicleCheckMode: user.vehicleCheckMode ?? "FULL",
     });
   }, [currentUser]);
 
@@ -181,6 +185,7 @@ export default function UsersPage() {
         lastName: editForm.lastName,
         email: editForm.email,
         isActive: editForm.isActive,
+        vehicleCheckMode: editForm.vehicleCheckMode,
         ...(editForm.password ? { password: editForm.password } : {}),
       });
       replaceUser(updatedUser);
@@ -227,6 +232,7 @@ export default function UsersPage() {
         firstName: "",
         lastName: "",
         role: "COLLABORATOR",
+        vehicleCheckMode: "FULL",
         managerIds: [],
         isActive: true,
       });
@@ -275,6 +281,12 @@ export default function UsersPage() {
             <Badge variant={user.role === "MANAGER" ? "outline" : "default"}>{roleLabels[user.role]}</Badge>
           ),
         sortValue: (user: UserListItem) => user.role,
+      },
+      {
+        id: "vehicleCheckMode",
+        header: "Mode de contrôle",
+        cell: (user: UserListItem) => user.vehicleCheckMode === "SIMPLE" ? "Simple" : "Complet",
+        sortValue: (user: UserListItem) => user.vehicleCheckMode ?? "FULL",
       },
       {
         id: "collaborators",
@@ -423,7 +435,11 @@ export default function UsersPage() {
                 />
               </div>
             ) : null}
-            <Button disabled={isCreating} type="submit">
+            <VehicleCheckModeSelect
+              value={createForm.vehicleCheckMode ?? "FULL"}
+              onChange={(vehicleCheckMode) => setCreateForm((current) => ({ ...current, vehicleCheckMode }))}
+            />
+            <Button className="self-end" disabled={isCreating} type="submit">
               {isCreating ? "Creation..." : "Ajouter"}
             </Button>
           </form>
@@ -479,7 +495,11 @@ export default function UsersPage() {
                   </select>
                 </div>
               </div>
-              <div className="grid gap-3 md:grid-cols-[1fr_auto_auto] md:items-end">
+              <div className="grid gap-3 md:grid-cols-[1fr_1fr_auto_auto] md:items-end">
+                <VehicleCheckModeSelect
+                  value={editForm.vehicleCheckMode}
+                  onChange={(vehicleCheckMode) => setEditForm((current) => ({ ...current, vehicleCheckMode }))}
+                />
                 <div>
                   <label className="mb-1 block text-xs font-medium uppercase text-gray-500">
                     Nouveau mot de passe
@@ -517,6 +537,22 @@ export default function UsersPage() {
         minWidth={1080}
       />
     </RoleGuard>
+  );
+}
+
+function VehicleCheckModeSelect({ value, onChange }: { value: VehicleCheckMode; onChange: (mode: VehicleCheckMode) => void }) {
+  return (
+    <label className="block space-y-1">
+      <span className="block text-xs font-medium text-slate-600">Mode des nouveaux contrôles</span>
+      <select
+        className="h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-900 shadow-sm"
+        value={value}
+        onChange={(event) => onChange(event.target.value === "SIMPLE" ? "SIMPLE" : "FULL")}
+      >
+        <option value="FULL">Contrôle complet</option>
+        <option value="SIMPLE">Contrôle simple</option>
+      </select>
+    </label>
   );
 }
 

@@ -1,7 +1,9 @@
 import { Type } from 'class-transformer';
 import {
   IsArray,
+  IsBoolean,
   IsDateString,
+  IsEnum,
   IsInt,
   IsNotEmpty,
   IsNumber,
@@ -14,9 +16,18 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { RepairDecisionItemDto } from '../../repair-decisions/dto/repair-decision-item.dto';
+import { VehicleCheckMode } from '../../../prisma/generated/client.cjs';
+import { VehicleCheckItemDto } from './vehicle-check-item.dto';
 
 export class CreateVehicleCheckDto {
+  @IsOptional()
+  @IsEnum(VehicleCheckMode)
+  expectedMode?: VehicleCheckMode;
+
+  @IsOptional()
+  @IsBoolean()
+  finalizeSimpleCheck?: boolean;
+
   @IsUUID()
   agencyId: string;
 
@@ -63,6 +74,6 @@ export class CreateVehicleCheckDto {
 
   @IsArray()
   @ValidateNested({ each: true })
-  @Type(() => RepairDecisionItemDto)
-  items: RepairDecisionItemDto[];
+  @Type(() => VehicleCheckItemDto)
+  items: VehicleCheckItemDto[];
 }

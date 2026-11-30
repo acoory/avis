@@ -42,8 +42,10 @@ export function VehicleCheckActions({
   const [isDownloading, setIsDownloading] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [decisionDialogOpen, setDecisionDialogOpen] = useState(false);
-  const canComplete = vehicleCheck.status === "DRAFT";
+  const isSimple = vehicleCheck.mode === "SIMPLE";
+  const canComplete = !isSimple && vehicleCheck.status === "DRAFT";
   const canRequestDecision =
+    !isSimple &&
     vehicleCheck.status !== "DRAFT" &&
     vehicleCheck.status !== "CLOSED_NO_DAMAGE" &&
     vehicleCheck.status !== "COMPLETED";
@@ -51,7 +53,7 @@ export function VehicleCheckActions({
     vehicleCheck.status === "SUMMARY_READY" ||
     vehicleCheck.status === "CLOSED_NO_DAMAGE" ||
     vehicleCheck.status === "COMPLETED";
-  const canEdit = vehicleCheck.status !== "COMPLETED";
+  const canEdit = isSimple ? vehicleCheck.status === "DRAFT" : vehicleCheck.status !== "COMPLETED";
   const canDelete = true;
   const latestDecisionShare = (vehicleCheck.decisionShares ?? []).reduce<
     NonNullable<VehicleCheck["decisionShares"]>[number] | null
